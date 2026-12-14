@@ -17,9 +17,9 @@ export type SiteData = {
 const FALLBACK: SiteData = {
   landing: LANDING,
   premiumPerks: { seeLikes: true, unlimitedLikes: true, advancedFilters: true, morePrayers: true },
-  site: { heroTitle: "Deux cœurs, une même foi, un chemin vers le mariage.", heroText: "CoeurUni réunit des chrétiens qui cherchent une rencontre sérieuse, une communauté et de quoi nourrir leur foi chaque jour.", contactEmail: "contact@coeuruni.com", instagram: "", facebook: "", tiktok: "", whatsapp: "" },
+  site: { heroTitle: "Deux cœurs, une même foi, un chemin vers le mariage.", heroText: "CoeurUni réunit des chrétiens qui cherchent une rencontre sérieuse, une communauté et de quoi nourrir leur foi chaque jour.", contactEmail: "contact@coeur-uni.com", instagram: "", facebook: "", tiktok: "", whatsapp: "" },
   stores: { androidUrl: "", iosUrl: "", androidAvailable: false, iosAvailable: false },
-  app: { supportEmail: "contact@coeuruni.com", cguUrl: "", privacyUrl: "" },
+  app: { supportEmail: "contact@coeur-uni.com", cguUrl: "", privacyUrl: "" },
   thought: null, events: [], members: 0,
 };
 /** Contenu du site, géré depuis le back-office. Si l'API ne répond pas, le site reste en ligne avec ses textes d'origine. */

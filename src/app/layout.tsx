@@ -7,7 +7,7 @@ const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"], weig
 const verse = Instrument_Serif({ variable: "--font-verse", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.coeur-uni.com"),
   title: { default: "CoeurUni, la rencontre chrétienne qui mène au mariage", template: "%s | CoeurUni" },
   description: "CoeurUni réunit des chrétiens qui cherchent une rencontre sérieuse, une communauté et de quoi nourrir leur foi chaque jour.",
 };
