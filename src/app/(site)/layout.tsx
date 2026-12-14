@@ -7,7 +7,7 @@ import "./site.css";
 const poster = Anton({ variable: "--font-poster", subsets: ["latin"], weight: "400" });
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const { site } = await siteData();
+  const { site, landing } = await siteData();
   const socials = ([["Instagram", site.instagram], ["Facebook", site.facebook], ["TikTok", site.tiktok], ["WhatsApp", site.whatsapp]] as const).filter(([, u]) => safeUrl(u));
   return (
     <div className={`site ${poster.variable} min-h-dvh overflow-x-clip text-[17px] leading-[1.6]`}>
@@ -29,7 +29,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Wordmark size={21} className="text-white [&_svg]:text-[#ffd98a]" />
-            <p className="mt-3 max-w-[34ch] text-[15.5px] text-white/60">La rencontre chrétienne qui mène au mariage, avec une communauté et de quoi nourrir sa foi chaque jour.</p>
+            <p className="mt-3 max-w-[34ch] text-[15.5px] text-white/60">{landing.footer}</p>
           </div>
           <div className="text-[15.5px]">
             <h2 className="font-display text-[16px] font-semibold">Informations</h2>

@@ -2,17 +2,32 @@
 import { ArrowCounterClockwise, Plus, Trash } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { Guard, useAdmin } from "@/components/shell";
-import { Button, ErrorNote, Field, IconButton, Input, PageHeader, Panel, PanelHead, Rows, Switch, Textarea, useFeedback } from "@/components/ui";
+import { Badge, Button, ErrorNote, Field, IconButton, ImageField, Input, PageHeader, Panel, PanelHead, Rows, Switch, Textarea, useFeedback } from "@/components/ui";
 import { api, useApi } from "@/lib/api";
 import { cx } from "@/lib/format";
 
-type F = { path: string; label: string; hint?: string; type?: "number" | "percent" | "bool" | "text" | "long" | "lines"; unit?: string };
-type Section = { key: string; title: string; text: string; perm: "settings" | "commerce"; groups: { title?: string; fields?: F[]; special?: "reactions" | "payments" | "countries" }[] };
+type F = { path: string; label: string; hint?: string; type?: "number" | "percent" | "bool" | "text" | "long" | "lines" | "image" | "doc"; unit?: string; ratio?: string };
+type Section = { key: string; title: string; text: string; perm: "settings" | "commerce"; groups: { title?: string; fields?: F[]; special?: "reactions" | "payments" | "countries" | "profiles" }[] };
+const pillar = (id: string, title: string): Section["groups"][number] => ({ title, fields: [{ path: `pillars.${id}.title`, label: "Titre", type: "text" }, { path: `pillars.${id}.text`, label: "Texte", type: "long" }, { path: `pillars.${id}.points`, label: "Points forts", type: "lines" }, { path: `pillars.${id}.image`, label: "Image", type: "image", ratio: "5/4" }, { path: `pillars.${id}.alt`, label: "Description de l'image", hint: "Lue aux personnes malvoyantes.", type: "text" }] });
+const legalPage = (id: string, title: string): Section["groups"][number] => ({ title, fields: [{ path: `${id}.title`, label: "Titre de la page" }, { path: `${id}.updated`, label: "Dernière mise à jour", hint: "Par exemple : 14 décembre 2026." }, { path: `${id}.text`, label: "Texte", type: "doc" }] });
 const SECTIONS: Section[] = [
   { key: "stores", title: "Téléchargement", perm: "settings", text: "Les boutons de téléchargement du site apparaissent dès que vous activez une application.", groups: [
     { title: "Android", fields: [{ path: "androidAvailable", label: "Application Android disponible", type: "bool" }, { path: "androidUrl", label: "Lien Google Play", type: "text" }] },
     { title: "iPhone", fields: [{ path: "iosAvailable", label: "Application iPhone disponible", type: "bool" }, { path: "iosUrl", label: "Lien App Store", type: "text" }] } ] },
   { key: "site", title: "Site public", perm: "settings", text: "Textes et liens de la page d'accueil.", groups: [{ fields: [{ path: "heroTitle", label: "Titre principal", type: "long" }, { path: "heroText", label: "Texte d'introduction", type: "long" }, { path: "contactEmail", label: "E-mail de contact" }, { path: "instagram", label: "Lien Instagram" }, { path: "facebook", label: "Lien Facebook" }, { path: "tiktok", label: "Lien TikTok" }, { path: "whatsapp", label: "Lien WhatsApp" }] }] },
+  { key: "landing", title: "Page d'accueil", perm: "settings", text: "Les textes et les images de la page d'accueil du site, section par section. Le titre principal et les liens se règlent dans « Site public ».", groups: [
+    { title: "En-tête", fields: [{ path: "hero.image", label: "Photo principale", type: "image", ratio: "3/4" }, { path: "hero.alt", label: "Description de la photo", hint: "Lue aux personnes malvoyantes.", type: "text" }, { path: "seal", label: "Texte du sceau qui tourne", hint: "Séparez les groupes de mots par ✦.", type: "text" }] },
+    { title: "Bandeaux défilants", fields: [{ path: "wordsA", label: "Bandeau violet", type: "lines" }, { path: "wordsB", label: "Bandeau doré", type: "lines" }] },
+    { title: "Carrousel de profils", fields: [{ path: "profiles.title", label: "Titre", type: "text" }, { path: "profiles.text", label: "Texte", type: "long" }, { path: "profiles.note", label: "Mention sous le carrousel", type: "text" }] },
+    { special: "profiles" },
+    pillar("rencontre", "Bloc « Rencontre »"), pillar("communaute", "Bloc « Communauté »"), pillar("foi", "Bloc « Foi »"),
+    { title: "Pensée du jour", fields: [{ path: "thought.label", label: "Phrase au-dessus du verset", hint: "Le verset affiché est la pensée du jour publiée dans « Pensées du jour ».", type: "text" }] },
+    { title: "Confiance", fields: [{ path: "trust.title", label: "Titre", hint: "Le dernier mot est mis en lumière.", type: "text" }, { path: "trust.items.0.title", label: "Premier engagement" }, { path: "trust.items.0.text", label: "Son texte", type: "long" }, { path: "trust.items.1.title", label: "Deuxième engagement" }, { path: "trust.items.1.text", label: "Son texte", type: "long" }, { path: "trust.items.2.title", label: "Troisième engagement" }, { path: "trust.items.2.text", label: "Son texte", type: "long" }] },
+    { title: "Événements", fields: [{ path: "events.title", label: "Titre", hint: "Les trois prochains événements publiés s'affichent tout seuls." }, { path: "events.text", label: "Texte" }] },
+    { title: "Premium", fields: [{ path: "premium.title", label: "Titre", type: "text" }, { path: "premium.text", label: "Texte", type: "long" }, { path: "premium.seeLikes", label: "Avantage « voir qui m'a liké »" }, { path: "premium.unlimitedLikes", label: "Avantage « likes illimités »" }, { path: "premium.advancedFilters", label: "Avantage « filtres avancés »" }, { path: "premium.morePrayers", label: "Avantage « plus de prières »", hint: "Un avantage désactivé dans « Avantages Premium » disparaît du site." }] },
+    { title: "Appel à télécharger", fields: [{ path: "download.title", label: "Titre", type: "text" }, { path: "download.text", label: "Texte", type: "long" }] },
+    { title: "Pied de page", fields: [{ path: "footer", label: "Phrase sous le logo", type: "long" }] } ] },
+  { key: "legal", title: "Pages légales", perm: "settings", text: "Le texte des trois pages légales du site. Une ligne qui commence par « ## » fait un intertitre, par « - » une liste, par « 1. » une liste numérotée. **gras** met en gras, [texte](/page) fait un lien et {email} affiche votre e-mail de contact. À faire relire par un juriste.", groups: [legalPage("conditions", "Conditions d'utilisation"), legalPage("privacy", "Politique de confidentialité"), legalPage("deletion", "Suppression de compte")] },
   { key: "app", title: "Application", perm: "settings", text: "Maintenance, version minimale et liens légaux.", groups: [{ fields: [{ path: "maintenance", label: "Application en maintenance", hint: "Les membres voient votre message à la place de l'application.", type: "bool" }, { path: "maintenanceMessage", label: "Message de maintenance", type: "long" }, { path: "minVersion", label: "Version minimale acceptée", hint: "En dessous, l'application demande une mise à jour." }, { path: "supportEmail", label: "E-mail du support" }, { path: "cguUrl", label: "Lien des conditions d'utilisation" }, { path: "privacyUrl", label: "Lien de la politique de confidentialité" }] }] },
   { key: "fees", title: "Frais de service", perm: "commerce", text: "Ce que CoeurUni prélève sur les billets, payé par l'acheteur en plus du prix.", groups: [{ fields: [{ path: "serviceRate", label: "Frais de service sur chaque billet", type: "percent", hint: "30 % au plus." }, { path: "serviceMin", label: "Minimum par billet", unit: "FCFA" }, { path: "proFeatureDiscount", label: "Réduction Pro sur la mise à la une", type: "percent" }] }] },
   { key: "quotas", title: "Quotas", perm: "settings", text: "Ce que chaque membre peut faire, vérifié par le serveur.", groups: [
@@ -32,9 +47,70 @@ const SECTIONS: Section[] = [
     { title: "Réactions aux publications", special: "reactions" }, { title: "Moyens de paiement", special: "payments" } ] },
   { key: "countries", title: "Pays et villes", perm: "settings", text: "Les pays ouverts à l'inscription et leurs villes.", groups: [{ special: "countries" }] },
 ];
+const DEMO = "demo";
 
 const get = (o: any, path: string) => path.split(".").reduce((x, k) => x?.[k], o);
-const set = (o: any, path: string, v: unknown): any => { const [k, ...rest] = path.split("."); return { ...o, [k]: rest.length ? set(o?.[k] ?? {}, rest.join("."), v) : v }; };
+const set = (o: any, path: string, v: unknown): any => { const [k, ...rest] = path.split("."), next = rest.length ? set(o?.[k] ?? {}, rest.join("."), v) : v; return Array.isArray(o) ? o.map((x, i) => (String(i) === k ? next : x)) : { ...o, [k]: next }; };
+/** Retire les lignes vides des listes de mots avant l'enregistrement. */
+const tidy = (v: any): any => (Array.isArray(v) ? (v.every((x) => typeof x === "string") ? v.map((x: string) => x.trim()).filter(Boolean) : v.map(tidy)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tidy(x)])) : typeof v === "string" ? v.trim() : v);
+
+type Profile = { image: string; name: string; age: number; city: string; confession: string; certified: boolean };
+function Profiles({ value, onChange }: { value: Profile[]; onChange: (v: Profile[]) => void }) {
+  const put = (i: number, patch: Partial<Profile>) => onChange(value.map((p, n) => (n === i ? { ...p, ...patch } : p)));
+  return (
+    <div>
+      <p className="mb-3 text-[13.5px] text-muted">Les cartes qui tournent sur la page d'accueil : de 6 à 12 profils d'exemple. N'utilisez que des photos dont vous avez les droits, jamais celle d'un vrai membre sans son accord.</p>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {value.map((p, i) => (
+          <div key={i} className="space-y-2.5 rounded-xl bg-mist p-3">
+            <ImageField value={p.image} onChange={(image) => put(i, { image: image ?? "" })} label={`Photo du profil ${i + 1}`} ratio="4/5" compact />
+            <div className="grid grid-cols-[1fr_76px] gap-2"><Input aria-label="Prénom" placeholder="Prénom" value={p.name} onChange={(e) => put(i, { name: e.target.value })} /><Input aria-label="Âge" type="number" min={18} max={99} value={p.age || ""} onChange={(e) => put(i, { age: +e.target.value || 0 })} /></div>
+            <div className="grid grid-cols-2 gap-2"><Input aria-label="Ville" placeholder="Ville" value={p.city} onChange={(e) => put(i, { city: e.target.value })} /><Input aria-label="Confession" placeholder="Confession" value={p.confession} onChange={(e) => put(i, { confession: e.target.value })} /></div>
+            <div className="flex items-center justify-between gap-2"><Switch label="Badge certifié" checked={!!p.certified} onChange={(certified) => put(i, { certified })} /><IconButton label={`Retirer le profil ${i + 1}`} onClick={() => onChange(value.filter((_, n) => n !== i))}><Trash size={16} /></IconButton></div>
+          </div>
+        ))}
+      </div>
+      <Button size="sm" variant="secondary" className="mt-3" icon={<Plus size={14} />} disabled={value.length >= 12} onClick={() => onChange([...value, { image: "", name: "", age: 28, city: "", confession: "", certified: false }])}>Ajouter un profil</Button>
+    </div>
+  );
+}
+
+type DemoState = { installed: boolean; at: string | null; members: number; events: number };
+function Demo() {
+  const { admin } = useAdmin();
+  const { say } = useFeedback();
+  const { data, error, reload } = useApi<DemoState>("/demo");
+  const [busy, setBusy] = useState(false);
+  const boss = admin.role === "SUPER_ADMIN";
+  const run = async (method: "POST" | "DELETE") => {
+    if (method === "DELETE" && !confirm("Retirer toutes les données de démonstration ? Les membres fictifs, leurs publications, leurs paiements et leurs événements seront supprimés.")) return;
+    setBusy(true);
+    try { await api(method, "/demo"); say(method === "POST" ? "Données de démonstration installées." : "Données de démonstration retirées."); await reload(); } catch (e) { say((e as Error).message, "danger"); } finally { setBusy(false); }
+  };
+  return (
+    <Panel>
+      <PanelHead title="Données de démonstration" description="Les membres, publications, prières et événements du prototype, pour présenter le back-office et l'application avant l'ouverture." />
+      {error ? <ErrorNote message={error} retry={reload} /> : !data ? <Rows n={3} /> : (
+        <div className="space-y-4 p-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge tone={data.installed ? "warn" : "neutral"}>{data.installed ? "Installées" : "Non installées"}</Badge>
+            {data.installed && <span className="text-[14.5px] text-muted">{data.members} membres fictifs et {data.events} événements{data.at ? `, depuis le ${new Date(data.at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : ""}</span>}
+          </div>
+          <ul className="max-w-[70ch] list-disc space-y-1.5 pl-5 text-[14.5px] text-muted">
+            <li>Les comptes fictifs ont une adresse en « @proto.coeuruni.test » : personne ne peut s'y connecter et ils ne reçoivent aucun e-mail.</li>
+            <li>Leurs paiements sont fictifs eux aussi : tant qu'ils sont là, les recettes du tableau de bord ne sont pas réelles.</li>
+            <li>Les membres de l'application voient ces profils. Retirez-les avant l'ouverture au public.</li>
+            <li>Les pensées du jour, fiches, quiz et vidéos ne sont pas concernés : ce sont vos contenus, ils restent.</li>
+          </ul>
+          {boss ? (data.installed
+            ? <Button variant="danger" loading={busy} icon={<Trash size={16} />} onClick={() => run("DELETE")}>Retirer les données de démonstration</Button>
+            : <Button loading={busy} icon={<Plus size={16} />} onClick={() => run("POST")}>Installer les données de démonstration</Button>)
+            : <p className="text-[14.5px] text-muted">Seul un super administrateur peut les installer ou les retirer.</p>}
+        </div>
+      )}
+    </Panel>
+  );
+}
 
 function RowsEditor({ rows, cols, onChange, add }: { rows: any[]; cols: { key: string; label: string; width?: string; options?: [string, string][] }[]; onChange: (r: any[]) => void; add: any }) {
   return (
@@ -78,21 +154,24 @@ function Settings() {
   const draft = held && held.key === key ? held.value : null;
   const setDraft = (value: any) => setHeld({ key: key!, value });
   const [busy, setBusy] = useState(false);
-  const section = sections.find((s) => s.key === key)!;
-  useEffect(() => { if (data && key) setHeld({ key, value: structuredClone(data.values[key]) }); }, [data, key]);
-  const dirty = !!data && !!draft && JSON.stringify(draft) !== JSON.stringify(data.values[key]);
+  const section = sections.find((s) => s.key === key) ?? sections[0];
+  useEffect(() => { if (data && key && key !== DEMO) setHeld({ key, value: structuredClone(data.values[key]) }); }, [data, key]);
+  const dirty = key !== DEMO && !!data && !!draft && JSON.stringify(draft) !== JSON.stringify(data.values[key]);
   useEffect(() => { const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); }; window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn); }, [dirty]);
   const save = async () => {
     setBusy(true);
     let value = draft;
     if (key === "countries") value = Object.fromEntries(Object.entries(draft as Record<string, string[]>).filter(([k]) => k.trim()).map(([k, v]) => [k.trim(), v.map((c) => c.trim()).filter(Boolean)]));
+    if (key === "landing") value = tidy(draft);
     if (key === "lists") value = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, Array.isArray(v) && typeof v[0] !== "object" ? (v as string[]).map((x) => x.trim()).filter(Boolean) : v]));
-    try { await api("PUT", `/settings/${key}`, { value }); say("Réglages enregistrés. Ils s'appliquent dans l'application en moins d'une minute."); await reload(); } catch (e) { say((e as Error).message, "danger"); } finally { setBusy(false); }
+    try { await api("PUT", `/settings/${key}`, { value }); say(["landing", "legal", "site", "stores"].includes(key!) ? "Enregistré. Le site se met à jour en une à deux minutes." : "Réglages enregistrés. Ils s'appliquent dans l'application en moins d'une minute."); await reload(); } catch (e) { say((e as Error).message, "danger"); } finally { setBusy(false); }
   };
   const field = (f: F) => {
     const v = get(draft, f.path), put = (x: unknown) => setDraft(set(draft, f.path, x));
     if (f.type === "bool") return <Switch key={f.path} label={f.label} hint={f.hint} checked={!!v} onChange={put} />;
     if (f.type === "lines") return <Field key={f.path} label={f.label} hint={`${(v ?? []).filter((x: string) => x.trim()).length} éléments`}><Textarea value={(v ?? []).join("\n")} onChange={(e) => put(e.target.value.split("\n"))} className="min-h-32" /></Field>;
+    if (f.type === "image") return <div key={f.path}><ImageField value={v} onChange={(url) => put(url ?? "")} label={f.label} ratio={f.ratio} /></div>;
+    if (f.type === "doc") return <Field key={f.path} label={f.label} hint={f.hint} className="sm:col-span-2"><Textarea value={v ?? ""} onChange={(e) => put(e.target.value)} className="min-h-[420px] text-[14.5px] leading-[1.6]" spellCheck /></Field>;
     if (f.type === "long") return <Field key={f.path} label={f.label} hint={f.hint} className="sm:col-span-2"><Textarea value={v ?? ""} onChange={(e) => put(e.target.value)} className="min-h-20" /></Field>;
     if (typeof v === "number" || f.type === "percent" || f.type === "number") {
       const pc = f.type === "percent";
@@ -106,9 +185,9 @@ function Settings() {
       <PageHeader title="Réglages" description="Tout ce qui se règle sans développeur. Chaque modification est enregistrée dans le journal." />
       <div className="grid gap-5 lg:grid-cols-[220px_1fr]">
         <nav aria-label="Rubriques des réglages" className="scroll-thin flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-          {sections.map((s) => <button key={s.key} aria-current={s.key === key} onClick={() => { if (!dirty || confirm("Quitter sans enregistrer vos modifications ?")) setKey(s.key); }} className={cx("h-9 shrink-0 rounded-[10px] px-3 text-left text-[14px] font-medium whitespace-nowrap transition-colors", s.key === key ? "bg-brand-100 font-semibold text-brand-800" : "text-muted hover:bg-white hover:text-ink")}>{s.title}</button>)}
+          {[...sections, ...(can("settings") ? [{ key: DEMO, title: "Données de démonstration" }] : [])].map((s) => <button key={s.key} aria-current={s.key === key} onClick={() => { if (!dirty || confirm("Quitter sans enregistrer vos modifications ?")) setKey(s.key); }} className={cx("h-9 shrink-0 rounded-[10px] px-3 text-left text-[14px] font-medium whitespace-nowrap transition-colors", s.key === key ? "bg-brand-100 font-semibold text-brand-800" : "text-muted hover:bg-white hover:text-ink")}>{s.title}</button>)}
         </nav>
-        <Panel>
+        {key === DEMO ? <Demo /> : <Panel>
           <PanelHead title={section.title} description={section.text} action={data && JSON.stringify(data.values[key]) !== JSON.stringify(data.defaults[key]) ? <Button size="sm" variant="ghost" icon={<ArrowCounterClockwise size={14} />} onClick={() => setDraft(structuredClone(data.defaults[key]))}>Valeurs d'origine</Button> : undefined} />
           {!draft || !data ? <Rows /> : (
             <div className="space-y-7 p-5">
@@ -119,6 +198,7 @@ function Settings() {
                   {g.special === "reactions" && <RowsEditor rows={draft.reactions} onChange={(reactions) => setDraft({ ...draft, reactions })} add={{ key: "", label: "", emoji: "" }} cols={[{ key: "emoji", label: "Émoji", width: "w-20" }, { key: "label", label: "Libellé" }, { key: "key", label: "Identifiant (ne pas changer après usage)" }]} />}
                   {g.special === "payments" && <RowsEditor rows={draft.paymentMethods} onChange={(paymentMethods) => setDraft({ ...draft, paymentMethods })} add={{ id: "", name: "", kind: "mobile" }} cols={[{ key: "name", label: "Nom affiché" }, { key: "id", label: "Identifiant chez le prestataire" }, { key: "kind", label: "Type", width: "w-40", options: [["mobile", "Mobile Money"], ["card", "Carte bancaire"]] }]} />}
                   {g.special === "countries" && <Countries value={draft} onChange={setDraft} />}
+                  {g.special === "profiles" && <Profiles value={draft.profiles?.list ?? []} onChange={(list) => setDraft({ ...draft, profiles: { ...draft.profiles, list } })} />}
                 </div>
               ))}
             </div>
@@ -128,7 +208,7 @@ function Settings() {
             <Button variant="secondary" disabled={!dirty || busy} onClick={() => setDraft(structuredClone(data!.values[key]))}>Annuler</Button>
             <Button loading={busy} disabled={!dirty} onClick={save}>Enregistrer</Button>
           </div>
-        </Panel>
+        </Panel>}
       </div>
     </>
   );

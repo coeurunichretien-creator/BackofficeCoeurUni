@@ -52,12 +52,12 @@
 .strip i { display: inline-block; font-style: normal; animation: s-spin 9s linear infinite; }
 
 /* ── Carrousel de profils en cylindre ── */
-.cyl { --w: 232px; --r: 330px; perspective: 1500px; height: calc(var(--w) * 1.62); }
+.cyl { --w: 232px; --r: calc(var(--w) * var(--k, 1.42)); perspective: 1500px; height: calc(var(--w) * 1.62); }
 .cyl-ring { position: relative; width: var(--w); height: 100%; margin: 0 auto; transform-style: preserve-3d; animation: s-spinY 46s linear infinite; }
 .cyl:hover .cyl-ring { animation-play-state: paused; }
-.cyl-card { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; transform: rotateY(calc(var(--i) * 45deg)) translateZ(var(--r)); backface-visibility: hidden; background: #1c0f33; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 40px 60px -30px #000; }
+.cyl-card { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; transform: rotateY(calc(var(--i) * 360deg / var(--n, 8))) translateZ(var(--r)); backface-visibility: hidden; background: #1c0f33; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 40px 60px -30px #000; }
 .cyl-tilt { transform: translateZ(calc(var(--r) * -0.55)) rotateX(-7deg); transform-style: preserve-3d; height: 100%; }
-@media (max-width: 640px) { .cyl { --w: 158px; --r: 226px; } }
+@media (max-width: 640px) { .cyl { --w: 158px; } }
 
 /* ── Cartes empilées ── */
 /* L'empilement n'a lieu que si une carte tient entière dans l'écran ; sinon elles se suivent simplement. */

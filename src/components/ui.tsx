@@ -273,7 +273,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 }
 
 // ───────────── Image ─────────────
-export function ImageField({ value, onChange, label = "Image", ratio = "16/9" }: { value: string | null | undefined; onChange: (url: string | null) => void; label?: string; ratio?: string }) {
+export function ImageField({ value, onChange, label = "Image", ratio = "16/9", compact }: { value: string | null | undefined; onChange: (url: string | null) => void; label?: string; ratio?: string; compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -286,7 +286,7 @@ export function ImageField({ value, onChange, label = "Image", ratio = "16/9" }:
     <div>
       <span className="mb-1.5 block text-[13.5px] font-semibold text-ink">{label}</span>
       <div className="flex items-start gap-3">
-        <div className="relative w-44 shrink-0 overflow-hidden rounded-xl border border-line bg-mist" style={{ aspectRatio: ratio }}>
+        <div className={cx("relative shrink-0 overflow-hidden rounded-xl border border-line bg-mist", compact ? "w-24" : "w-44")} style={{ aspectRatio: ratio }}>
           {value ? <img src={value} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-[12.5px] text-faint">Aucune image</span>}
           {busy && <span className="absolute inset-0 grid place-items-center bg-white/70"><CircleNotch size={22} className="animate-spin text-brand-600" /></span>}
         </div>
@@ -294,7 +294,7 @@ export function ImageField({ value, onChange, label = "Image", ratio = "16/9" }:
           <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => pick(e.target.files?.[0])} />
           <Button variant="secondary" size="sm" icon={<UploadSimple size={15} />} onClick={() => input.current?.click()} disabled={busy}>{value ? "Remplacer" : "Choisir une image"}</Button>
           {value && <Button variant="dangerSoft" size="sm" onClick={() => onChange(null)}>Retirer</Button>}
-          <p className="text-[12.5px] leading-snug text-muted">JPG, PNG ou WebP, 12 Mo au plus.<br />L'image est redimensionnée automatiquement.</p>
+          {!compact && <p className="text-[12.5px] leading-snug text-muted">JPG, PNG ou WebP, 12 Mo au plus.<br />L'image est redimensionnée automatiquement.</p>}
           {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
         </div>
       </div>

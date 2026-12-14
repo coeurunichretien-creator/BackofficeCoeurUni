@@ -1,7 +1,12 @@
 import "server-only";
 import { API } from "./server";
+import { LANDING, LEGAL } from "./site-content";
 
+export type Landing = typeof LANDING;
+export type LegalPage = { title: string; updated: string; text: string };
 export type SiteData = {
+  landing: Landing;
+  premiumPerks: Record<"seeLikes" | "unlimitedLikes" | "advancedFilters" | "morePrayers", boolean>;
   site: { heroTitle: string; heroText: string; contactEmail: string; instagram: string; facebook: string; tiktok: string; whatsapp: string };
   stores: { androidUrl: string; iosUrl: string; androidAvailable: boolean; iosAvailable: boolean };
   app: { supportEmail: string; cguUrl: string; privacyUrl: string };
@@ -10,6 +15,8 @@ export type SiteData = {
   members: number;
 };
 const FALLBACK: SiteData = {
+  landing: LANDING,
+  premiumPerks: { seeLikes: true, unlimitedLikes: true, advancedFilters: true, morePrayers: true },
   site: { heroTitle: "Deux cœurs, une même foi, un chemin vers le mariage.", heroText: "CoeurUni réunit des chrétiens qui cherchent une rencontre sérieuse, une communauté et de quoi nourrir leur foi chaque jour.", contactEmail: "contact@coeuruni.com", instagram: "", facebook: "", tiktok: "", whatsapp: "" },
   stores: { androidUrl: "", iosUrl: "", androidAvailable: false, iosAvailable: false },
   app: { supportEmail: "contact@coeuruni.com", cguUrl: "", privacyUrl: "" },
@@ -20,8 +27,22 @@ export async function siteData(): Promise<SiteData> {
   try {
     const r = await fetch(`${API}/v1/site`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(4000) });
     if (!r.ok) return FALLBACK;
-    return (await r.json()) as SiteData;
+    const d = (await r.json()) as Partial<SiteData>;
+    return { ...FALLBACK, ...d, landing: d.landing ?? FALLBACK.landing, premiumPerks: d.premiumPerks ?? FALLBACK.premiumPerks };
   } catch { return FALLBACK; }
 }
 /** N'accepte que des liens https saisis dans le back-office. */
 export const safeUrl = (u: string) => (/^https:\/\/[^\s]+$/i.test(u) ? u : "");
+
+/** Textes des pages légales, gérés depuis le back-office. */
+export async function legalData(): Promise<{ legal: Record<keyof typeof LEGAL, LegalPage>; contactEmail: string }> {
+  const fallback = { legal: LEGAL, contactEmail: FALLBACK.site.contactEmail };
+  try {
+    const r = await fetch(`${API}/v1/site/legal`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return fallback;
+    const d = (await r.json()) as Partial<typeof fallback>;
+    return { legal: { ...LEGAL, ...d.legal }, contactEmail: d.contactEmail || fallback.contactEmail };
+  } catch { return fallback; }
+}
+/** Image choisie dans le back-office : un fichier du site (/img/…) ou une adresse https. Sinon, l'image d'origine. */
+export const safeImage = (src: string | undefined, fallback: string) => (src && (/^\/img\/[\w./-]+$/.test(src) || /^https:\/\/[^\s]+$/i.test(src)) ? src : fallback);
