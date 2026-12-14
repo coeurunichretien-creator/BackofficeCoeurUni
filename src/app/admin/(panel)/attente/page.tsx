@@ -6,7 +6,10 @@ import { Badge, Button, Empty, Field, IconButton, Input, Modal, PageHeader, Page
 import { api, qs, useApi } from "@/lib/api";
 import { dateTime, num } from "@/lib/format";
 
-type Row = { id: string; email: string; platform: string; createdAt: string; notifiedAt: string | null };
+type Row = { id: string; firstName: string; lastName: string; email: string; confession: string; country: string; church: string; platform: string; createdAt: string; notifiedAt: string | null };
+type Option = { value: string; count: number };
+const fullName = (w: Pick<Row, "firstName" | "lastName">) => [w.firstName, w.lastName].filter(Boolean).join(" ");
+const none = <span className="whitespace-nowrap text-faint">Non précisé</span>;
 type Counts = { all: number; android: number; ios: number; none: number; pending: number };
 const PHONE: Record<string, string> = { android: "Android", ios: "iPhone", none: "Non précisé" };
 const phone = (p: string) => PHONE[p] ?? "Non précisé";
@@ -18,8 +21,10 @@ function Waitlist() {
   const [q, setQ] = useState("");
   const [platform, setPlatform] = useState("");
   const [notified, setNotified] = useState("");
+  const [country, setCountry] = useState("");
+  const [confession, setConfession] = useState("");
   const [page, setPage] = useState(1);
-  const { data, error, loading, reload } = useApi<{ total: number; items: Row[]; counts: Counts }>(`/waitlist${qs({ q, platform, notified, page, size: 50 })}`);
+  const { data, error, loading, reload } = useApi<{ total: number; items: Row[]; counts: Counts; countries: Option[]; confessions: Option[] }>(`/waitlist${qs({ q, platform, notified, country, confession, page, size: 50 })}`);
   const [form, setForm] = useState<typeof FIRST | null>(null);
   const [busy, setBusy] = useState(false);
   const write = can("broadcasts");
@@ -51,8 +56,11 @@ function Waitlist() {
   };
   const exportCsv = async () => {
     try {
-      const r = await api<{ items: Omit<Row, "id">[] }>("GET", `/waitlist/export${qs({ platform, notified })}`);
-      const csv = ["Adresse e-mail;Téléphone;Inscrit le;Prévenu le", ...r.items.map((w) => [w.email, phone(w.platform), new Date(w.createdAt).toLocaleString("fr-FR"), w.notifiedAt ? new Date(w.notifiedAt).toLocaleString("fr-FR") : ""].join(";"))].join("\n");
+      const r = await api<{ items: Omit<Row, "id">[] }>("GET", `/waitlist/export${qs({ platform, notified, country, confession })}`);
+      // Le point-virgule sépare les colonnes : on l'enlève des textes libres, et un texte qui commence par = + - @ est neutralisé pour Excel.
+      const cell = (v: string) => { const t = v.replace(/[;\r\n]+/g, " "); return /^[=+\-@]/.test(t) ? `'${t}` : t; };
+      const head = "Prénom;Nom;Adresse e-mail;Confession;Pays;Église / Paroisse;Téléphone;Inscrit le;Prévenu le";
+      const csv = [head, ...r.items.map((w) => [w.firstName, w.lastName, w.email, w.confession, w.country, w.church, phone(w.platform), new Date(w.createdAt).toLocaleString("fr-FR"), w.notifiedAt ? new Date(w.notifiedAt).toLocaleString("fr-FR") : ""].map(cell).join(";"))].join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
       a.download = "liste-attente-coeuruni.csv";
@@ -62,15 +70,17 @@ function Waitlist() {
   };
 
   const cols: Col<Row>[] = [
-    { head: "Adresse e-mail", cell: (w) => <span className="font-medium">{w.email}</span> },
-    { head: "Téléphone", cell: (w) => (w.platform ? phone(w.platform) : <span className="text-faint">Non précisé</span>) },
+    { head: "Personne", cell: (w) => <div className="min-w-0"><p className="font-medium">{fullName(w) || <span className="text-faint">Sans nom</span>}</p><p className="text-[13.5px] text-muted">{w.email}</p></div> },
+    { head: "Confession", cell: (w) => <div className="min-w-0"><p>{w.confession || none}</p>{w.church && <p className="text-[13.5px] text-muted">{w.church}</p>}</div> },
+    { head: "Pays", cell: (w) => w.country || none },
+    { head: "Téléphone", cell: (w) => (w.platform ? phone(w.platform) : none) },
     { head: "Inscrit le", cell: (w) => <span className="whitespace-nowrap text-muted">{dateTime(w.createdAt)}</span> },
     { head: "Annonce", cell: (w) => (w.notifiedAt ? <Badge tone="ok">Prévenu le {new Date(w.notifiedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</Badge> : <Badge>Pas encore prévenu</Badge>) },
     ...(write ? [{ head: "", cell: (w: Row) => <div className="flex justify-end"><IconButton label={`Retirer ${w.email}`} onClick={() => remove(w)}><Trash size={16} /></IconButton></div> }] : []),
   ];
   return (
     <>
-      <PageHeader title="Liste d'attente" description="Les personnes qui ont laissé leur adresse sur le site pour être prévenues de la sortie de l'application. Chacune reçoit un e-mail de confirmation à l'inscription.">
+      <PageHeader title="Liste d'attente" description="Les personnes inscrites sur le site avec « Me prévenir du lancement » : prénom, confession, pays et église. Chacune reçoit un e-mail de confirmation à l'inscription.">
         {write && <Button variant="secondary" icon={<DownloadSimple size={16} />} onClick={exportCsv} disabled={!c?.all}>Exporter</Button>}
         {write && <Button icon={<PaperPlaneTilt size={16} />} onClick={() => setForm({ ...FIRST })} disabled={!c?.all}>Prévenir les inscrits</Button>}
       </PageHeader>
@@ -81,11 +91,13 @@ function Waitlist() {
       </dl>
       <Panel>
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
-          <Search value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Adresse e-mail" />
+          <Search value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Nom, e-mail ou église" />
+          <Select aria-label="Pays" className="w-auto" value={country} onChange={(e) => { setCountry(e.target.value); setPage(1); }}><option value="">Tous les pays</option>{data?.countries.map((o) => <option key={o.value} value={o.value}>{o.value} ({num(o.count)})</option>)}</Select>
+          <Select aria-label="Confession" className="w-auto" value={confession} onChange={(e) => { setConfession(e.target.value); setPage(1); }}><option value="">Toutes les confessions</option>{data?.confessions.map((o) => <option key={o.value} value={o.value}>{o.value} ({num(o.count)})</option>)}</Select>
           <Select aria-label="Téléphone" className="w-auto" value={platform} onChange={(e) => { setPlatform(e.target.value); setPage(1); }}><option value="">Tous les téléphones</option><option value="android">Android</option><option value="ios">iPhone</option><option value="none">Non précisé</option></Select>
           <Select aria-label="Annonce" className="w-auto" value={notified} onChange={(e) => { setNotified(e.target.value); setPage(1); }}><option value="">Prévenus ou non</option><option value="no">Pas encore prévenus</option><option value="yes">Déjà prévenus</option></Select>
         </div>
-        <Table cols={cols} rows={data?.items} loading={loading} error={error} retry={reload} empty={<Empty icon={<EnvelopeSimple size={24} />} title={c?.all ? "Aucune adresse ne correspond" : "Personne ne s'est encore inscrit"} text={c?.all ? undefined : "Les adresses laissées dans le formulaire « Me prévenir » du site apparaîtront ici."} />} />
+        <Table cols={cols} rows={data?.items} loading={loading} error={error} retry={reload} empty={<Empty icon={<EnvelopeSimple size={24} />} title={c?.all ? "Aucune adresse ne correspond" : "Personne ne s'est encore inscrit"} text={c?.all ? undefined : "Les inscriptions faites avec « Me prévenir du lancement » sur le site apparaîtront ici."} />} />
         {data && <Pager page={page} size={50} total={data.total} onPage={setPage} />}
       </Panel>
 
