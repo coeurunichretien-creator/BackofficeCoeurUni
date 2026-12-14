@@ -37,7 +37,7 @@ export default function Login() {
         <img src="/img/foi.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-35 mix-blend-luminosity" />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-900/70 to-brand-900/40" />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <Wordmark size={22} />
+          <Wordmark size={24} tone="dark" />
           <figure className="max-w-[30ch]">
             <blockquote className="font-verse text-[38px] leading-[1.15] italic">« Que tout ce que vous faites se fasse avec amour. »</blockquote>
             <figcaption className="mt-4 text-[15px] text-[#cdbfe8]">1 Corinthiens 16, 14</figcaption>
@@ -46,7 +46,7 @@ export default function Login() {
       </div>
       <main className="flex items-center justify-center bg-white px-6 py-12">
         <form onSubmit={submit} className="w-full max-w-[380px]" noValidate>
-          <Wordmark className="mb-10 text-brand-800 lg:hidden" />
+          <Wordmark className="mb-10 lg:hidden" />
           {step === "password" ? (
             <>
               <span className="mb-5 grid h-11 w-11 place-items-center rounded-full bg-brand-50 text-brand-700"><LockKey size={22} /></span>

@@ -5,20 +5,18 @@ import { uploadImage } from "@/lib/api";
 import { cx, num } from "@/lib/format";
 
 // ───────────── Marque ─────────────
-export function Mark({ size = 22, color = "currentColor" }: { size?: number; color?: string }) {
-  return (
-    <svg width={(size * 58) / 40} height={size} viewBox="0 0 58 40" fill="none" aria-hidden>
-      <circle cx="20" cy="20" r="16" stroke={color} strokeWidth="5" />
-      <circle cx="38" cy="20" r="16" stroke={color} strokeWidth="5" opacity="0.55" />
-    </svg>
-  );
+/** Emblème seul : disque violet ("brand") ou cœur et croix en blanc pour un fond coloré ("white"). */
+export function Mark({ size = 22, tone = "brand" }: { size?: number; tone?: "brand" | "white" }) {
+  return <img src={tone === "white" ? "/brand/glyph-white.webp" : "/brand/mark.webp"} alt="" width={size} height={size} className="shrink-0" />;
 }
-export const Wordmark = ({ className, size = 20 }: { className?: string; size?: number }) => (
-  <span className={cx("inline-flex items-center gap-2 font-display font-bold", className)} style={{ fontSize: size }}>
-    <Mark size={size * 0.9} />
-    CoeurUni
-  </span>
-);
+/**
+ * Logo complet. `tone` décrit le fond : "light" pour un fond clair (« Cœur » en encre),
+ * "dark" pour un fond sombre (« Cœur » en blanc). `size` garde l'échelle de l'ancien mot-symbole.
+ */
+export const Wordmark = ({ className, size = 20, tone = "light" }: { className?: string; size?: number; tone?: "light" | "dark" }) => {
+  const h = Math.round(size * 1.7);
+  return <img src={`/brand/logo-${tone}.webp`} alt="CoeurUni" height={h} width={Math.round(h * 4.5)} className={cx("block w-auto shrink-0", className)} style={{ height: h }} />;
+};
 
 // ───────────── Boutons ─────────────
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "dangerSoft";

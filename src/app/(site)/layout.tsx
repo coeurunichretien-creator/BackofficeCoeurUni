@@ -14,7 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-ink">Aller au contenu</a>
       <header className="absolute inset-x-0 top-0 z-30">
         <div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
-          <Link href="/" aria-label="CoeurUni, accueil" className="shrink-0"><Wordmark size={23} className="text-ink [&_svg]:text-brand-500" /></Link>
+          <Link href="/" aria-label="CoeurUni, accueil" className="shrink-0"><Wordmark size={23} /></Link>
           <nav aria-label="Navigation principale" className="flex items-center gap-1 text-[15.5px] font-medium">
             <Link href="/#rencontre" className="hidden rounded-lg px-3 py-2 text-muted transition-colors hover:text-ink sm:block">Rencontre</Link>
             <Link href="/#communaute" className="hidden rounded-lg px-3 py-2 text-muted transition-colors hover:text-ink sm:block">Communauté</Link>
@@ -28,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <footer className="bg-brand-950 text-white">
         <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <Wordmark size={21} className="text-white [&_svg]:text-[#ffd98a]" />
+            <Wordmark size={21} tone="dark" />
             <p className="mt-3 max-w-[34ch] text-[15.5px] text-white/60">{landing.footer}</p>
           </div>
           <div className="text-[15.5px]">

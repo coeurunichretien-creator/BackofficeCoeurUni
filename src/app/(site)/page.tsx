@@ -75,7 +75,7 @@ export default async function Home() {
                   <defs><path id="rond" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0" /></defs>
                   <text fill="#fff" fontSize="17.5" letterSpacing="3.2" className="site-display"><textPath href="#rond" textLength="470" lengthAdjust="spacing">{L.seal}</textPath></text>
                 </svg>
-                <span className="absolute inset-0 grid place-items-center text-[#ffd98a]"><Mark size={34} /></span>
+                <span className="absolute inset-0 grid place-items-center"><Mark size={64} tone="white" /></span>
               </div>
             </div>
           </div>

@@ -56,7 +56,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   if (!admin) return (
     <div className="grid min-h-screen place-items-center bg-mist px-6 text-center">
-      {failed ? <div><p className="font-display text-lg font-semibold">Le back-office ne peut pas s'ouvrir</p><p className="mt-1 text-muted">{failed}</p><button onClick={() => location.reload()} className="mt-4 font-semibold text-brand-700 underline">Réessayer</button></div> : <Wordmark className="animate-pulse text-brand-700" size={24} />}
+      {failed ? <div><p className="font-display text-lg font-semibold">Le back-office ne peut pas s'ouvrir</p><p className="mt-1 text-muted">{failed}</p><button onClick={() => location.reload()} className="mt-4 font-semibold text-brand-700 underline">Réessayer</button></div> : <Wordmark className="animate-pulse" size={24} />}
     </div>
   );
   const can = (...p: string[]) => p.some((x) => admin.permissions.includes(x));
@@ -66,7 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const sidebar = (
     <nav aria-label="Navigation du back-office" className="flex h-full flex-col bg-brand-900 text-[#cdbfe8]">
       <div className="flex h-16 shrink-0 items-center justify-between px-5">
-        <Link href="/admin" className="text-white"><Wordmark size={19} /></Link>
+        <Link href="/admin" aria-label="CoeurUni, tableau de bord"><Wordmark size={19} tone="dark" /></Link>
         <button className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10 lg:hidden" aria-label="Fermer le menu" onClick={() => setMenu(false)}><X size={18} /></button>
       </div>
       <div className="scroll-thin flex-1 space-y-3.5 overflow-y-auto px-3 pt-1 pb-4">
@@ -110,7 +110,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {menu && <div className="fixed inset-0 z-40 lg:hidden"><div className="absolute inset-0 animate-in bg-brand-950/50" onClick={() => setMenu(false)} /><aside className="relative h-full w-[280px] max-w-[86vw]">{sidebar}</aside></div>}
           <div className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-white px-4 lg:hidden">
             <button className="grid h-10 w-10 place-items-center rounded-lg text-ink hover:bg-brand-50" aria-label="Ouvrir le menu" onClick={() => setMenu(true)}><List size={22} /></button>
-            <Wordmark className="text-brand-800" size={18} />
+            <Wordmark size={18} />
             <span className="w-10" />
           </div>
           <main id="contenu" className="mx-auto max-w-[1220px] px-4 py-6 sm:px-7 sm:py-8">
