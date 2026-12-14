@@ -12,9 +12,9 @@ const nice = (a: string) => { if (ACTIONS[a]) return ACTIONS[a]; const [k, v] = 
 
 function Journal() {
   const { can } = useAdmin();
-  const tabs = [...(can("audit") ? [{ value: "audit", label: "Actions de l'équipe" }, { value: "emails", label: "E-mails envoyés" }] : []), ...(can("stats", "broadcasts") ? [{ value: "attente", label: "Liste d'attente du site" }] : [])];
+  const tabs = [...(can("audit") ? [{ value: "audit", label: "Actions de l'équipe" }, { value: "emails", label: "E-mails envoyés" }] : [])];
   const [tab, setTab] = useState(tabs[0]?.value ?? "audit");
-  useEffect(() => { const t = new URLSearchParams(location.search).get("onglet"); if (t && tabs.some((x) => x.value === t)) setTab(t); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  useEffect(() => { const t = new URLSearchParams(location.search).get("onglet"); if (t === "attente") { location.replace("/admin/attente"); return; } if (t && tabs.some((x) => x.value === t)) setTab(t); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const path = tab === "audit" ? "/audit" : tab === "emails" ? "/emails" : "/waitlist";
@@ -38,7 +38,7 @@ function Journal() {
   ];
   return (
     <>
-      <PageHeader title="Journal" description="La trace de ce qui se passe : actions sensibles de l'équipe, e-mails partis, inscrits en attente de la sortie des applications.">
+      <PageHeader title="Journal" description="La trace de ce qui se passe : actions sensibles de l'équipe et e-mails partis.">
         <Segmented label="Journal" value={tab} onChange={(t) => { setTab(t); setPage(1); setQ(""); }} options={tabs} />
       </PageHeader>
       <Panel>
@@ -52,4 +52,4 @@ function Journal() {
     </>
   );
 }
-export default function Page() { return <Guard perms={["audit", "stats", "broadcasts"]}><Journal /></Guard>; }
+export default function Page() { return <Guard perms={["audit"]}><Journal /></Guard>; }

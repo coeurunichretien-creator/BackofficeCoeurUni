@@ -81,7 +81,7 @@ function Dashboard() {
             <Panel>
               <PanelHead title="Pays des membres" description={d.genders.length ? d.genders.map((g: any) => `${num(g.count)} ${g.gender === "FEMME" ? "femmes" : "hommes"}`).join(", ") : undefined} />
               <div className="p-5">{d.countries.length ? <Bars unit={(n) => plural(n, "membre")} rows={d.countries.map((c: any) => ({ label: c.country, value: c.count }))} /> : <p className="text-[14px] text-muted">Aucun profil pour l'instant.</p>}</div>
-              {d.activity.waitlist > 0 && <Link href="/admin/journal?onglet=attente" className="block border-t border-line px-5 py-3.5 text-[13.5px] font-semibold text-brand-700 hover:underline">{plural(d.activity.waitlist, "personne")} sur la liste d'attente du site</Link>}
+              {d.activity.waitlist > 0 && <Link href="/admin/attente" className="block border-t border-line px-5 py-3.5 text-[13.5px] font-semibold text-brand-700 hover:underline">{plural(d.activity.waitlist, "personne")} sur la liste d'attente du site</Link>}
             </Panel>
           </div>
         </div>

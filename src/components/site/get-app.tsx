@@ -1,8 +1,9 @@
 "use client";
-import { AndroidLogo, AppleLogo, CheckCircle, GooglePlayLogo } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Turnstile, captchaEnabled } from "@/components/turnstile";
 import { cx } from "@/lib/format";
+import { AppleIcon, GooglePlayIcon } from "./store-icons";
 
 type Stores = { androidUrl: string; iosUrl: string; androidAvailable: boolean; iosAvailable: boolean };
 const STORE = "inline-flex h-[52px] items-center gap-3 rounded-2xl px-5 text-left transition-colors";
@@ -14,6 +15,7 @@ export function GetApp({ stores, dark, id }: { stores: Stores; dark?: boolean; i
   const [platform, setPlatform] = useState<"" | "android" | "ios">("");
   const [captcha, setCaptcha] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [mailed, setMailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const missing = !android && !ios ? "both" : !android ? "android" : !ios ? "ios" : null;
 
@@ -24,6 +26,7 @@ export function GetApp({ stores, dark, id }: { stores: Stores; dark?: boolean; i
     try {
       const r = await fetch("/api/waitlist", { method: "POST", headers: { "content-type": "application/json", "x-cu": "1" }, body: JSON.stringify({ email: email.trim(), platform: missing === "both" ? platform : missing, captcha }) });
       if (!r.ok) throw new Error((await r.json().catch(() => null))?.message ?? "L'inscription n'a pas abouti. Réessayez dans un instant.");
+      setMailed(!!(await r.json().catch(() => null))?.mailed);
       setState("done");
     } catch (err) { setError((err as Error).message); setState("idle"); }
   };
@@ -32,12 +35,12 @@ export function GetApp({ stores, dark, id }: { stores: Stores; dark?: boolean; i
     <div className="max-w-[460px]">
       {(android || ios) && (
         <div className="flex flex-wrap gap-3">
-          {android && <a href={stores.androidUrl} rel="noopener" className={cx(STORE, dark ? "bg-white text-ink hover:bg-brand-100" : "bg-ink text-white hover:bg-brand-800")}><GooglePlayLogo size={26} weight="fill" /><span className="leading-tight"><span className="block text-[12px] opacity-75">Télécharger sur</span><span className="block font-display text-[17px] font-semibold">Google Play</span></span></a>}
-          {ios && <a href={stores.iosUrl} rel="noopener" className={cx(STORE, dark ? "bg-white text-ink hover:bg-brand-100" : "bg-ink text-white hover:bg-brand-800")}><AppleLogo size={26} weight="fill" /><span className="leading-tight"><span className="block text-[12px] opacity-75">Télécharger dans</span><span className="block font-display text-[17px] font-semibold">l'App Store</span></span></a>}
+          {android && <a href={stores.androidUrl} rel="noopener" className={cx(STORE, dark ? "bg-white text-ink hover:bg-brand-100" : "bg-ink text-white hover:bg-brand-800")}><GooglePlayIcon size={26} /><span className="leading-tight"><span className="block text-[12px] opacity-75">Disponible sur</span><span className="block font-display text-[17px] font-semibold">Google Play</span></span></a>}
+          {ios && <a href={stores.iosUrl} rel="noopener" className={cx(STORE, dark ? "bg-white text-ink hover:bg-brand-100" : "bg-ink text-white hover:bg-brand-800")}><AppleIcon size={27} className="-mt-0.5" /><span className="leading-tight"><span className="block text-[12px] opacity-75">Télécharger dans</span><span className="block font-display text-[17px] font-semibold">l'App Store</span></span></a>}
         </div>
       )}
       {missing && (state === "done" ? (
-        <p role="status" className={cx("flex items-start gap-2.5 rounded-2xl px-4 py-3.5 text-[15px] font-medium", (android || ios) && "mt-4", dark ? "bg-white/10 text-white" : "bg-ok-50 text-ok")}><CheckCircle size={22} weight="fill" className="mt-px shrink-0" />C'est noté. Vous recevrez un e-mail le jour de la sortie.</p>
+        <p role="status" className={cx("flex items-start gap-2.5 rounded-2xl px-4 py-3.5 text-[15px] font-medium", (android || ios) && "mt-4", dark ? "bg-white/10 text-white" : "bg-ok-50 text-ok")}><CheckCircle size={22} weight="fill" className="mt-px shrink-0" /><span>C'est noté. {mailed ? `Un e-mail de confirmation vient de partir vers ${email.trim()}, et nous` : "Nous"} vous écrirons le jour de la sortie.</span></p>
       ) : (
         <form onSubmit={submit} noValidate className={cx((android || ios) && "mt-5")}>
           <label htmlFor={id} className={cx("mb-2 block text-[15px] font-semibold", dark ? "text-white" : "text-ink")}>
@@ -50,8 +53,8 @@ export function GetApp({ stores, dark, id }: { stores: Stores; dark?: boolean; i
           {missing === "both" && (
             <fieldset className="mt-3 flex flex-wrap items-center gap-2">
               <legend className={cx("float-left mr-1 text-[14px]", dark ? "text-brand-200" : "text-muted")}>Mon téléphone</legend>
-              {([["android", "Android", AndroidLogo], ["ios", "iPhone", AppleLogo]] as const).map(([v, label, Icon]) => (
-                <button key={v} type="button" aria-pressed={platform === v} onClick={() => setPlatform(platform === v ? "" : v)} className={cx("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[14px] font-medium transition-colors", platform === v ? (dark ? "border-white bg-white text-brand-800" : "border-brand-500 bg-brand-50 text-brand-700") : dark ? "border-white/30 text-white hover:border-white/70" : "border-line bg-white text-muted hover:border-brand-300")}><Icon size={16} weight="fill" />{label}</button>
+              {([["android", "Android", GooglePlayIcon], ["ios", "iPhone", AppleIcon]] as const).map(([v, label, Icon]) => (
+                <button key={v} type="button" aria-pressed={platform === v} onClick={() => setPlatform(platform === v ? "" : v)} className={cx("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[14px] font-medium transition-colors", platform === v ? (dark ? "border-white bg-white text-brand-800" : "border-brand-500 bg-brand-50 text-brand-700") : dark ? "border-white/30 text-white hover:border-white/70" : "border-line bg-white text-muted hover:border-brand-300")}><Icon size={16} />{label}</button>
               ))}
             </fieldset>
           )}

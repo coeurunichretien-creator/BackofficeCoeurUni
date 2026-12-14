@@ -1,5 +1,5 @@
 "use client";
-import { BookOpenText, CalendarStar, ChartLineUp, ClipboardText, CreditCard, Flag, Gear, ImagesSquare, List, Megaphone, PlayCircle, Question, SealCheck, SignOut, Sun, Tag, UserCircle, UsersThree, UsersFour, X } from "@phosphor-icons/react";
+import { EnvelopeSimple, BookOpenText, CalendarStar, ChartLineUp, ClipboardText, CreditCard, Flag, Gear, ImagesSquare, List, Megaphone, PlayCircle, Question, SealCheck, SignOut, Sun, Tag, UserCircle, UsersThree, UsersFour, X } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
@@ -34,6 +34,7 @@ const NAV: { title: string | null; items: Item[] }[] = [
   ] },
   { title: "Administration", items: [
     { href: "/admin/messages", label: "Messages aux membres", icon: <Megaphone size={19} />, perms: ["broadcasts"] },
+    { href: "/admin/attente", label: "Liste d'attente", icon: <EnvelopeSimple size={19} />, perms: ["stats", "broadcasts"] },
     { href: "/admin/reglages", label: "Réglages", icon: <Gear size={19} />, perms: ["settings", "commerce"] },
     { href: "/admin/equipe", label: "Équipe", icon: <UsersFour size={19} />, perms: ["admins"] },
     { href: "/admin/journal", label: "Journal", icon: <ClipboardText size={19} />, perms: ["audit"] },
