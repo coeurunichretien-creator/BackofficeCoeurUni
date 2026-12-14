@@ -11,9 +11,9 @@ export const revalidate = 60;
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 // La mise en forme reste dans le code ; les textes et les images viennent du back-office (Réglages, « Page d'accueil »).
 const PILLARS = [
-  { id: "rencontre", bg: "bg-[#6a40b0]", soft: "text-white/75", line: "border-white/20", pos: "object-[50%_22%]" },
-  { id: "communaute", bg: "bg-[#f6ecd2] text-ink", soft: "text-[#5d5340]", line: "border-ink/15", pos: "" },
-  { id: "foi", bg: "bg-[#241440]", soft: "text-white/70", line: "border-white/15", pos: "" },
+  { id: "rencontre", bg: "bg-[#6a40b0] text-white", soft: "text-white/75", line: "border-white/20", pos: "object-[50%_22%]" },
+  { id: "communaute", bg: "bg-white text-ink ring-1 ring-line", soft: "text-muted", line: "border-line", pos: "" },
+  { id: "foi", bg: "bg-[#241440] text-white", soft: "text-white/70", line: "border-white/15", pos: "" },
 ] as const;
 const TRUST_ICONS = [SealCheck, Flag, ShieldCheck];
 const PREMIUM = [["seeLikes", Eye], ["unlimitedLikes", Heart], ["advancedFilters", Sliders], ["morePrayers", ChatsCircle]] as const;
@@ -52,15 +52,15 @@ export default async function Home() {
 
       {/* ───────── Héros ───────── */}
       <section className="relative overflow-hidden pt-[76px]" style={v({ "--x": "71%", "--y": "20%" })}>
-        <div aria-hidden className="glow" /><div aria-hidden className="rays" /><div aria-hidden className="dust" /><div aria-hidden className="dust dust--slow" /><div aria-hidden className="grain" />
+        <div aria-hidden className="glow" /><div aria-hidden className="rays" /><div aria-hidden className="dust" /><div aria-hidden className="dust dust--slow" />
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pt-10 pb-24 sm:px-8 lg:min-h-[calc(100dvh-76px)] lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-6 lg:pb-20">
-          <div>
+          <div className="min-w-0">
             <h1 aria-label={site.heroTitle}>
-              {big.map((line, i) => <span key={i} aria-hidden className="hero-line site-display text-[clamp(3.3rem,7.3vw,6.5rem)]" style={v({ "--n": i })}><span className="site-lightText inline-block">{line}{i < big.length - 1 || tail ? "," : ""}</span></span>)}
-              {tail && <span aria-hidden className="hero-line mt-5 !whitespace-normal" style={v({ "--n": big.length })}><span className="font-verse text-[clamp(1.9rem,4.4vw,3.6rem)] leading-[1.05] text-[#ffd98a] italic">{tail}.</span></span>}
+              {big.map((line, i) => <span key={i} aria-hidden className="hero-line site-display text-[clamp(2.3rem,14.4vw,3.3rem)] sm:text-[clamp(3.3rem,7.3vw,6.5rem)]" style={v({ "--n": i })}><span className="site-lightText inline-block">{line}{i < big.length - 1 || tail ? "," : ""}</span></span>)}
+              {tail && <span aria-hidden className="hero-line mt-5 !whitespace-normal" style={v({ "--n": big.length })}><span className="font-verse text-[clamp(1.55rem,7.6vw,1.9rem)] sm:text-[clamp(1.9rem,4.4vw,3.6rem)] leading-[1.05] text-brand-600 italic">{tail}.</span></span>}
             </h1>
-            <p className="hero-rise mt-7 max-w-[44ch] text-[19px] leading-[1.55] text-white/75" style={v({ "--n": big.length + 1 })}>{site.heroText}</p>
-            <div className="hero-rise mt-9" style={v({ "--n": big.length + 2 })}><GetApp stores={stores} dark id="email-haut" /></div>
+            <p className="hero-rise mt-7 max-w-[44ch] text-[19px] leading-[1.55] text-muted" style={v({ "--n": big.length + 1 })}>{site.heroText}</p>
+            <div className="hero-rise mt-9" style={v({ "--n": big.length + 2 })}><GetApp stores={stores} id="email-haut" /></div>
           </div>
 
           <div className="hero-visual relative mx-auto w-full max-w-[430px]">
@@ -71,9 +71,9 @@ export default async function Home() {
               </div>
               <div aria-hidden className="seal-wrap absolute -bottom-9 -left-7 size-[148px] sm:-left-14 sm:size-[172px]" style={{ transform: "translateZ(60px)" }}>
                 <svg viewBox="0 0 200 200" className="seal size-full">
-                  <circle cx="100" cy="100" r="99" fill="#0d0719" stroke="#ffd98a" strokeOpacity=".5" />
+                  <circle cx="100" cy="100" r="99" fill="#54318f" stroke="#fff" strokeOpacity=".45" />
                   <defs><path id="rond" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0" /></defs>
-                  <text fill="#ffe9b8" fontSize="17.5" letterSpacing="3.2" className="site-display"><textPath href="#rond" textLength="470" lengthAdjust="spacing">{L.seal}</textPath></text>
+                  <text fill="#fff" fontSize="17.5" letterSpacing="3.2" className="site-display"><textPath href="#rond" textLength="470" lengthAdjust="spacing">{L.seal}</textPath></text>
                 </svg>
                 <span className="absolute inset-0 grid place-items-center text-[#ffd98a]"><Mark size={34} /></span>
               </div>
@@ -85,14 +85,14 @@ export default async function Home() {
       {/* ───────── Bandeaux croisés ───────── */}
       {L.wordsA.length > 0 && L.wordsB.length > 0 && <div aria-hidden className="relative z-10 -my-6 py-10">
         <div className="-mx-6 rotate-[-2.2deg] bg-[#8055c7] text-white"><Strip words={L.wordsA} className="" t="34s" /></div>
-        <div className="-mx-6 -mt-3 rotate-[1.6deg] bg-[#ffd98a] text-[#21153a]"><Strip words={L.wordsB} className="" rev t="42s" /></div>
+        <div className="-mx-6 -mt-3 rotate-[1.6deg] bg-brand-950 text-brand-200"><Strip words={L.wordsB} className="" rev t="42s" /></div>
       </div>}
 
       {/* ───────── Profils en rotation ───────── */}
       {profiles.length > 0 && <section aria-labelledby="profils-titre" className="relative overflow-hidden px-5 pt-24 pb-10 sm:px-8 lg:pt-32">
         <div className="mx-auto max-w-[1240px] text-center">
           <h2 id="profils-titre" data-reveal="tip" className={`${H2} site-lightText mx-auto max-w-[14ch]`}>{L.profiles.title}</h2>
-          <p data-reveal="up" className="mx-auto mt-5 max-w-[52ch] text-white/70">{L.profiles.text}</p>
+          <p data-reveal="up" className="mx-auto mt-5 max-w-[52ch] text-muted">{L.profiles.text}</p>
         </div>
         <div data-reveal="up" className="cyl mt-16" style={v({ "--n": profiles.length, "--k": (1 / (2 * Math.tan(Math.PI / profiles.length)) + 0.215).toFixed(3) })}>
           <div className="cyl-tilt">
@@ -100,7 +100,7 @@ export default async function Home() {
               {profiles.map((p, i) => (
                 <figure key={i} className="cyl-card" style={v({ "--i": i })}>
                   <Pic src={safeImage(p.image, "/img/p/f1.jpg")} alt="" sizes="232px" className="object-cover" />
-                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0d0719] via-[#0d0719]/80 to-transparent p-4 pt-12 text-left">
+                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1c0f33] via-[#1c0f33]/75 to-transparent p-4 pt-12 text-left text-white">
                     <p className="flex items-center gap-1.5 font-display text-[18px] leading-tight font-semibold">{p.name}{p.age ? `, ${p.age} ans` : ""}{p.certified && <SealCheck size={17} weight="fill" className="text-[#ffd98a]" />}</p>
                     <p className="text-[14px] text-white/70">{p.city}</p>
                     {p.confession && <p className="mt-2 inline-block rounded-full bg-white/14 px-2.5 py-0.5 text-[13px] font-medium backdrop-blur">{p.confession}</p>}
@@ -110,13 +110,13 @@ export default async function Home() {
             </div>
           </div>
         </div>
-        <p className="relative mt-16 text-center text-[14px] text-white/45">{L.profiles.note}</p>
+        <p className="relative mt-16 text-center text-[14px] text-faint">{L.profiles.note}</p>
       </section>}
 
       {/* ───────── Trois piliers, cartes empilées ───────── */}
       <div className="mx-auto max-w-[1240px] px-5 pt-16 pb-24 sm:px-8 lg:pb-32">
         {PILLARS.map((p, i) => { const c = L.pillars[p.id]; return (
-          <section key={p.id} id={p.id} aria-labelledby={`${p.id}-titre`} data-stack data-scroll className={`stack-card mb-8 grid scroll-mt-20 items-center gap-8 overflow-hidden rounded-[36px] p-6 shadow-[0_-30px_60px_-30px_rgb(0_0_0/0.7)] sm:p-10 lg:min-h-[560px] lg:grid-cols-2 lg:gap-14 lg:p-14 ${p.bg}`} style={v({ "--i": i, "--dir": i % 2 ? -1 : 1 })}>
+          <section key={p.id} id={p.id} aria-labelledby={`${p.id}-titre`} data-stack data-scroll className={`stack-card mb-8 grid scroll-mt-20 items-center gap-8 overflow-hidden rounded-[36px] p-6 shadow-[0_-24px_60px_-34px_rgb(40_23_70/0.5)] sm:p-10 lg:min-h-[560px] lg:grid-cols-2 lg:gap-14 lg:p-14 ${p.bg}`} style={v({ "--i": i, "--dir": i % 2 ? -1 : 1 })}>
             <div className={i % 2 ? "lg:order-2" : ""}>
               <div className="stack-img relative aspect-[5/4] overflow-hidden rounded-[26px]">
                 <Pic src={safeImage(c.image, `/img/${p.id}.jpg`)} alt={c.alt} sizes="(min-width: 1024px) 540px, 88vw" className={`object-cover ${c.image === `/img/${p.id}.jpg` ? p.pos : ""}`} />
@@ -135,9 +135,9 @@ export default async function Home() {
 
       {/* ───────── La pensée du jour ───────── */}
       {thought && (
-        <section aria-labelledby="pensee-titre" data-scroll className="relative overflow-hidden" style={v({ "--x": "50%", "--y": "-4%" })}>
+        <section aria-labelledby="pensee-titre" data-scroll className="on-dark relative mx-3 overflow-hidden rounded-[36px] bg-[#1c0f33] sm:mx-6" style={v({ "--x": "50%", "--y": "-4%" })}>
           <Image src="/img/bible.jpg" alt="" fill sizes="100vw" className="object-cover opacity-30" />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#0d0719] via-[#0d0719]/70 to-[#0d0719]" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#1c0f33] via-[#1c0f33]/60 to-[#1c0f33]" />
           <div aria-hidden className="glow" /><div aria-hidden className="rays" /><div aria-hidden className="dust" />
           <figure className="relative mx-auto max-w-[1000px] px-5 py-28 text-center sm:px-8 lg:py-40">
             <figcaption id="pensee-titre" className="text-[16px] font-medium text-[#ffd98a]">{L.thought.label}</figcaption>
@@ -154,10 +154,10 @@ export default async function Home() {
         <h2 id="confiance-titre" data-reveal="tip" className={`${H2} max-w-[15ch]`}>{trust.slice(0, -1).join(" ")} <span className="site-lightText">{trust[trust.length - 1]}</span></h2>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {L.trust.items.filter((t) => t.title).map(({ title, text }, i) => { const Icon = TRUST_ICONS[i % TRUST_ICONS.length]; return (
-            <div key={i} data-reveal="flip" data-tilt className="tilt rounded-[28px] border border-white/10 bg-white/[0.04] p-7" style={v({ "--d": i })}>
-              <Icon size={34} weight="duotone" className="text-[#ffd98a]" />
+            <div key={i} data-reveal="flip" data-tilt className="tilt rounded-[28px] border border-line bg-white p-7 shadow-[0_24px_50px_-36px_rgb(40_23_70/0.5)]" style={v({ "--d": i })}>
+              <Icon size={34} weight="duotone" className="text-brand-500" />
               <h3 className="mt-5 font-display text-[21px] font-semibold">{title}</h3>
-              <p className="mt-2 text-[16px] text-white/65">{text}</p>
+              <p className="mt-2 text-[16px] text-muted">{text}</p>
             </div>
           ); })}
         </div>
@@ -167,16 +167,16 @@ export default async function Home() {
       {events.length > 0 && (
         <section aria-labelledby="evenements-titre" className="mx-auto max-w-[1240px] px-5 pb-24 sm:px-8 lg:pb-32">
           <h2 id="evenements-titre" data-reveal="tip" className={H2}>{L.events.title}</h2>
-          <p data-reveal="up" className="mt-4 max-w-[52ch] text-white/70">{L.events.text}</p>
+          <p data-reveal="up" className="mt-4 max-w-[52ch] text-muted">{L.events.text}</p>
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {events.map((e, i) => (
               <li key={e.id} data-reveal="spin" style={v({ "--d": i })}>
                 <div data-tilt className="tilt">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-[#241440]">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-[#241440] text-white shadow-[0_30px_50px_-34px_rgb(40_23_70/0.7)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {e.imageUrl && <img src={e.imageUrl} alt="" loading="lazy" className="size-full object-cover" />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0d0719] via-[#0d0719]/30 to-transparent" />
-                    <span className="absolute top-4 left-4 rounded-full bg-[#ffd98a] px-3 py-1 text-[13.5px] font-semibold text-ink">{e.category}</span>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1c0f33] via-[#1c0f33]/30 to-transparent" />
+                    <span className="absolute top-4 left-4 rounded-full bg-white px-3 py-1 text-[13.5px] font-semibold text-brand-700">{e.category}</span>
                     <div className="absolute inset-x-0 bottom-0 p-5">
                       <h3 className="font-display text-[21px] leading-snug font-semibold">{e.title}</h3>
                       <p className="mt-2 flex items-center gap-1.5 text-[15px] text-white/75"><CalendarBlank size={17} className="shrink-0" />{eventDay(e.startsAt)}</p>
@@ -207,13 +207,13 @@ export default async function Home() {
 
       {/* ───────── Téléchargement ───────── */}
       <section id="telecharger" aria-labelledby="telecharger-titre" className="relative scroll-mt-10 overflow-hidden" style={v({ "--x": "24%", "--y": "50%" })}>
-        <div aria-hidden className="glow opacity-60" /><div aria-hidden className="dust" />
+        <div aria-hidden className="glow" /><div aria-hidden className="dust" />
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 px-5 py-28 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:py-40">
           <div aria-hidden data-reveal="spin" className="rings relative mx-auto aspect-[16/11] w-full max-w-[420px]"><span className="ring ring--a" /><span className="ring ring--b" /></div>
-          <div>
+          <div className="min-w-0">
             <h2 id="telecharger-titre" data-reveal="tip" className={`${H2} site-lightText max-w-[12ch]`}>{L.download.title}</h2>
-            <p data-reveal="up" className="mt-5 max-w-[40ch] text-[18px] text-white/75">{L.download.text}</p>
-            <div data-reveal="up" className="mt-8" style={v({ "--d": 1 })}><GetApp stores={stores} dark id="email-bas" /></div>
+            <p data-reveal="up" className="mt-5 max-w-[40ch] text-[18px] text-muted">{L.download.text}</p>
+            <div data-reveal="up" className="mt-8" style={v({ "--d": 1 })}><GetApp stores={stores} id="email-bas" /></div>
           </div>
         </div>
       </section>

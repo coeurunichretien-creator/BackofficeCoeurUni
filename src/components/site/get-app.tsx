@@ -32,7 +32,7 @@ export function GetApp({ stores, dark, id }: { stores: Stores; dark?: boolean; i
   };
 
   return (
-    <div className="max-w-[460px]">
+    <div className="max-w-[460px] min-w-0">
       {(android || ios) && (
         <div className="flex flex-wrap gap-3">
           {android && <a href={stores.androidUrl} rel="noopener" className={cx(STORE, dark ? "bg-white text-ink hover:bg-brand-100" : "bg-ink text-white hover:bg-brand-800")}><GooglePlayIcon size={26} /><span className="leading-tight"><span className="block text-[12px] opacity-75">Disponible sur</span><span className="block font-display text-[17px] font-semibold">Google Play</span></span></a>}
@@ -47,16 +47,19 @@ export function GetApp({ stores, dark, id }: { stores: Stores; dark?: boolean; i
             {missing === "both" ? "L'application arrive bientôt. Recevez un e-mail le jour de sa sortie." : `La version ${missing === "android" ? "Android" : "iPhone"} arrive bientôt. Recevez un e-mail à sa sortie.`}
           </label>
           <div className={cx("flex gap-2 rounded-2xl p-1.5", dark ? "bg-white" : "border border-line bg-white shadow-[0_8px_30px_-18px_rgb(40_23_70/0.45)]")}>
-            <input id={id} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Votre adresse e-mail" aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className="h-11 min-w-0 flex-1 rounded-xl bg-transparent px-3 text-[16px] text-ink placeholder:text-faint focus:outline-none" />
+            <input id={id} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Votre e-mail" aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className="h-11 min-w-0 flex-1 rounded-xl bg-transparent px-3 text-[16px] text-ink placeholder:text-faint focus:outline-none" />
             <button type="submit" disabled={state === "busy"} className="h-11 shrink-0 rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700 disabled:bg-brand-300">{state === "busy" ? "Envoi…" : "Me prévenir"}</button>
           </div>
           {missing === "both" && (
-            <fieldset className="mt-3 flex flex-wrap items-center gap-2">
-              <legend className={cx("float-left mr-1 text-[14px]", dark ? "text-brand-200" : "text-muted")}>Mon téléphone</legend>
-              {([["android", "Android", GooglePlayIcon], ["ios", "iPhone", AppleIcon]] as const).map(([v, label, Icon]) => (
-                <button key={v} type="button" aria-pressed={platform === v} onClick={() => setPlatform(platform === v ? "" : v)} className={cx("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[14px] font-medium transition-colors", platform === v ? (dark ? "border-white bg-white text-brand-800" : "border-brand-500 bg-brand-50 text-brand-700") : dark ? "border-white/30 text-white hover:border-white/70" : "border-line bg-white text-muted hover:border-brand-300")}><Icon size={16} />{label}</button>
-              ))}
-            </fieldset>
+            <>
+              <fieldset className="mt-3 flex min-w-0 flex-wrap items-center gap-2">
+                <legend className="sr-only">Votre téléphone</legend>
+                {([["android", "Google Play", GooglePlayIcon], ["ios", "App Store", AppleIcon]] as const).map(([v, label, Icon]) => (
+                  <button key={v} type="button" aria-pressed={platform === v} onClick={() => setPlatform(platform === v ? "" : v)} className={cx("inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-[14.5px] font-semibold transition-colors", platform === v ? (dark ? "border-white bg-white text-brand-800" : "border-brand-500 bg-brand-50 text-brand-700") : dark ? "border-white/30 text-white hover:border-white/70" : "border-line bg-white text-ink hover:border-brand-300")}><Icon size={17} />{label}</button>
+                ))}
+              </fieldset>
+              <p aria-live="polite" className={cx("text-[14px] font-medium", platform && "mt-2.5", dark ? "text-brand-200" : "text-brand-700")}>{platform ? `Bientôt disponible sur ${platform === "android" ? "Google Play" : "l'App Store"}. Laissez votre e-mail, nous vous préviendrons le jour de la sortie.` : ""}</p>
+            </>
           )}
           {captchaEnabled && <div className="mt-3"><Turnstile onToken={setCaptcha} /></div>}
           {error && <p id={`${id}-err`} role="alert" className={cx("mt-2.5 text-[14px] font-medium", dark ? "text-[#ffc9d2]" : "text-danger")}>{error}</p>}

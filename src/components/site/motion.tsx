@@ -13,7 +13,8 @@ export function Motion() {
     if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     root.classList.add("motion-on");
 
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+    // L'état « apparu » est un attribut, pas une classe : React réécrit la classe d'un élément qu'il met à jour, ce qui le ferait disparaître à nouveau.
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.setAttribute("data-in", ""); io.unobserve(e.target); } }), { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
     root.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
 
     const scrolled = [...root.querySelectorAll<HTMLElement>("[data-scroll]")];

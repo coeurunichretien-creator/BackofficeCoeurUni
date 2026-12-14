@@ -14,18 +14,18 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-ink">Aller au contenu</a>
       <header className="absolute inset-x-0 top-0 z-30">
         <div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
-          <Link href="/" aria-label="CoeurUni, accueil"><Wordmark size={23} className="text-white [&_svg]:text-[#ffd98a]" /></Link>
+          <Link href="/" aria-label="CoeurUni, accueil" className="shrink-0"><Wordmark size={23} className="text-ink [&_svg]:text-brand-500" /></Link>
           <nav aria-label="Navigation principale" className="flex items-center gap-1 text-[15.5px] font-medium">
-            <Link href="/#rencontre" className="hidden rounded-lg px-3 py-2 text-white/70 transition-colors hover:text-white sm:block">Rencontre</Link>
-            <Link href="/#communaute" className="hidden rounded-lg px-3 py-2 text-white/70 transition-colors hover:text-white sm:block">Communauté</Link>
-            <Link href="/#foi" className="hidden rounded-lg px-3 py-2 text-white/70 transition-colors hover:text-white sm:block">Foi</Link>
-            <Link href="/#confiance" className="hidden rounded-lg px-3 py-2 text-white/70 transition-colors hover:text-white md:block">Confiance</Link>
-            <Link href="/#telecharger" className="ml-2 inline-flex h-10 items-center rounded-full bg-white px-4 font-semibold text-ink transition-colors hover:bg-[#ffe9b8]">Obtenir l'application</Link>
+            <Link href="/#rencontre" className="hidden rounded-lg px-3 py-2 text-muted transition-colors hover:text-ink sm:block">Rencontre</Link>
+            <Link href="/#communaute" className="hidden rounded-lg px-3 py-2 text-muted transition-colors hover:text-ink sm:block">Communauté</Link>
+            <Link href="/#foi" className="hidden rounded-lg px-3 py-2 text-muted transition-colors hover:text-ink sm:block">Foi</Link>
+            <Link href="/#confiance" className="hidden rounded-lg px-3 py-2 text-muted transition-colors hover:text-ink md:block">Confiance</Link>
+            <Link href="/#telecharger" className="ml-2 inline-flex h-10 shrink-0 items-center rounded-full bg-brand-600 px-3.5 text-[14.5px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-700 sm:px-4 sm:text-[15.5px]"><span className="sm:hidden">Télécharger</span><span className="hidden sm:inline">Obtenir l'application</span></Link>
           </nav>
         </div>
       </header>
       <main id="contenu">{children}</main>
-      <footer className="border-t border-white/10">
+      <footer className="bg-brand-950 text-white">
         <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Wordmark size={21} className="text-white [&_svg]:text-[#ffd98a]" />

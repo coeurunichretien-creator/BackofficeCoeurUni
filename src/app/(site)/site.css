@@ -1,8 +1,21 @@
-/* Site public : nuit violette, lumière chaude venue d'en haut, mouvements en rotation. */
-.site { --night: #0d0719; --night-2: #170c2b; --light: #f6dfa8; --light-2: #ffd98a; background: var(--night); color: #fff; }
+/* Site public : le fond clair du back-office, des panneaux blancs, le violet de la marque et quelques sections sombres pour le rythme. */
+.site {
+  --night: #1c0f33; --light: #f6dfa8; --light-2: #ffd98a;
+  --ray-a: rgb(128 85 199 / 0.15); --ray-b: rgb(211 171 82 / 0.16);
+  --glow: radial-gradient(circle, rgb(255 255 255 / 0.95) 0, rgb(221 206 244 / 0.6) 24%, rgb(195 170 233 / 0.24) 46%, transparent 66%);
+  --d1: #a17dd9; --d2: #c3aae9; --d3: #d3ab52;
+  background: var(--color-mist); color: var(--color-ink);
+}
+/* Section sombre : la lumière redevient dorée, comme un rayon dans la pénombre. */
+.site .on-dark {
+  --ray-a: rgb(255 217 138 / 0.2); --ray-b: rgb(160 125 217 / 0.16);
+  --glow: radial-gradient(circle, rgb(255 226 160 / 0.5) 0, rgb(255 200 120 / 0.16) 22%, rgb(128 85 199 / 0.14) 44%, transparent 66%);
+  --d1: #ffe6b0; --d2: #fff; --d3: #ffd98a;
+  color: #fff;
+}
 .site ::selection { background: #6a40b0; color: #fff; }
 .site-display { font-family: var(--font-poster), "Arial Narrow", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.92; }
-.site-lightText { background: linear-gradient(180deg, #fff 18%, var(--light) 92%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-top: 0.16em; margin-top: -0.16em; }
+.site-lightText { background: linear-gradient(175deg, #21153a 22%, #6a40b0 96%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-top: 0.16em; margin-top: -0.16em; }
 
 @keyframes s-spin { to { transform: rotate(360deg); } }
 @keyframes s-spin-rev { to { transform: rotate(-360deg); } }
@@ -21,27 +34,27 @@
 /* ── Lumière ── */
 .rays { position: absolute; left: var(--x, 72%); top: var(--y, 16%); width: 190vmax; height: 190vmax; margin: -95vmax 0 0 -95vmax; pointer-events: none; }
 .rays::before, .rays::after { content: ""; position: absolute; inset: 0; border-radius: 50%; -webkit-mask-image: radial-gradient(circle, #000 0, rgb(0 0 0 / 0.5) 22%, transparent 52%); mask-image: radial-gradient(circle, #000 0, rgb(0 0 0 / 0.5) 22%, transparent 52%); }
-.rays::before { background: repeating-conic-gradient(from 0deg, rgb(255 217 138 / 0) 0deg, rgb(255 217 138 / 0.2) 3deg, rgb(255 217 138 / 0) 8deg, rgb(255 217 138 / 0) 19deg); filter: blur(7px); animation: s-spin 140s linear infinite; }
-.rays::after { background: repeating-conic-gradient(from 40deg, rgb(160 125 217 / 0) 0deg, rgb(160 125 217 / 0.16) 5deg, rgb(160 125 217 / 0) 13deg, rgb(160 125 217 / 0) 31deg); filter: blur(12px); animation: s-spin-rev 200s linear infinite; }
-.glow { position: absolute; left: var(--x, 72%); top: var(--y, 16%); width: 70vmax; height: 70vmax; margin: -35vmax 0 0 -35vmax; border-radius: 50%; background: radial-gradient(circle, rgb(255 226 160 / 0.5) 0, rgb(255 200 120 / 0.16) 22%, rgb(128 85 199 / 0.14) 44%, transparent 66%); pointer-events: none; animation: s-pulse 7s ease-in-out infinite; }
-.dust { position: absolute; inset: -260px 0 0 0; pointer-events: none; opacity: 0.7; background-image: radial-gradient(1.5px 1.5px at 12% 22%, #ffe6b0 50%, transparent 51%), radial-gradient(1px 1px at 31% 64%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 47% 38%, #ffd98a 50%, transparent 51%), radial-gradient(1px 1px at 63% 81%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 78% 27%, #ffe6b0 50%, transparent 51%), radial-gradient(1px 1px at 88% 58%, #c3aae9 50%, transparent 51%), radial-gradient(2px 2px at 22% 88%, #c3aae9 50%, transparent 51%), radial-gradient(1px 1px at 55% 12%, #fff 50%, transparent 51%); background-size: 620px 620px; animation: s-dust 38s linear infinite; }
+.rays::before { background: repeating-conic-gradient(from 0deg, transparent 0deg, var(--ray-a) 3deg, transparent 8deg, transparent 19deg); filter: blur(7px); animation: s-spin 140s linear infinite; }
+.rays::after { background: repeating-conic-gradient(from 40deg, transparent 0deg, var(--ray-b) 5deg, transparent 13deg, transparent 31deg); filter: blur(12px); animation: s-spin-rev 200s linear infinite; }
+.glow { position: absolute; left: var(--x, 72%); top: var(--y, 16%); width: 70vmax; height: 70vmax; margin: -35vmax 0 0 -35vmax; border-radius: 50%; background: var(--glow); pointer-events: none; animation: s-pulse 7s ease-in-out infinite; }
+.dust { position: absolute; inset: -260px 0 0 0; pointer-events: none; opacity: 0.7; background-image: radial-gradient(1.5px 1.5px at 12% 22%, var(--d1) 50%, transparent 51%), radial-gradient(1px 1px at 31% 64%, var(--d2) 50%, transparent 51%), radial-gradient(2px 2px at 47% 38%, var(--d3) 50%, transparent 51%), radial-gradient(1px 1px at 63% 81%, var(--d2) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 78% 27%, var(--d1) 50%, transparent 51%), radial-gradient(1px 1px at 88% 58%, var(--d2) 50%, transparent 51%), radial-gradient(2px 2px at 22% 88%, var(--d2) 50%, transparent 51%), radial-gradient(1px 1px at 55% 12%, var(--d2) 50%, transparent 51%); background-size: 620px 620px; animation: s-dust 38s linear infinite; }
 .dust--slow { background-size: 380px 380px; opacity: 0.35; animation-duration: 64s; }
-.grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.5; background: radial-gradient(120% 90% at 70% 10%, transparent 30%, rgb(13 7 25 / 0.85) 100%); }
 
 /* ── Héros ── */
-.hero-line { display: block; overflow: hidden; padding: 0.12em 0 0.06em; margin-top: -0.12em; white-space: nowrap; line-height: 1.02; perspective: 900px; }
+.hero-line { display: block; overflow: hidden; padding: 0.12em 0 0.06em; margin-top: -0.12em; line-height: 1.02; perspective: 900px; overflow-wrap: anywhere; }
+/* Une ligne par membre de phrase sur grand écran ; sur téléphone, un titre long peut passer à la ligne au lieu de sortir de l'écran. */
+@media (min-width: 640px) { .hero-line { white-space: nowrap; } }
 .hero-line > span { display: block; transform-origin: 50% 100%; animation: s-line 1s cubic-bezier(0.2, 0.9, 0.2, 1) both; animation-delay: calc(var(--n) * 130ms + 150ms); }
 .hero-rise { animation: s-rise 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both; animation-delay: calc(var(--n) * 130ms + 150ms); }
 .hero-visual { animation: s-arch 1.5s cubic-bezier(0.2, 0.9, 0.2, 1) 0.25s both; }
 .tilt { transform: perspective(1100px) rotateX(calc(var(--ry, 0) * -9deg)) rotateY(calc(var(--rx, 0) * 12deg)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); transform-style: preserve-3d; will-change: transform; }
-.arch { border-radius: 999px 999px 40px 40px; overflow: hidden; box-shadow: 0 0 0 1px rgb(255 226 160 / 0.35), 0 0 90px -10px rgb(255 205 120 / 0.55), 0 60px 90px -40px #000; }
-.arch img { filter: saturate(0.82) contrast(1.06) brightness(0.92) sepia(0.12); }
-.arch::after { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, rgb(255 224 150 / 0.34) 0, transparent 38%), linear-gradient(0deg, rgb(13 7 25 / 0.82) 0, transparent 46%); mix-blend-mode: normal; }
-.orbit { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px solid rgb(255 226 160 / 0.42); transform-style: preserve-3d; pointer-events: none; }
-.orbit::before { content: ""; position: absolute; top: -6px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: var(--light-2); box-shadow: 0 0 18px 6px rgb(255 217 138 / 0.75); }
+.arch { border-radius: 999px 999px 40px 40px; overflow: hidden; box-shadow: 0 0 0 1px rgb(128 85 199 / 0.22), 0 0 0 10px rgb(255 255 255 / 0.7), 0 0 90px 0 rgb(128 85 199 / 0.35), 0 60px 90px -40px rgb(40 23 70 / 0.6); }
+.arch::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(40 23 70 / 0.38) 0, transparent 34%); pointer-events: none; }
+.orbit { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px solid rgb(128 85 199 / 0.4); transform-style: preserve-3d; pointer-events: none; }
+.orbit::before { content: ""; position: absolute; top: -6px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: #8055c7; box-shadow: 0 0 18px 6px rgb(128 85 199 / 0.5); }
 .orbit--1 { width: 128%; height: 128%; margin: -64% 0 0 -64%; animation: s-orbit 16s linear infinite; }
-.orbit--2 { width: 150%; height: 150%; margin: -75% 0 0 -75%; border-color: rgb(161 125 217 / 0.5); animation: s-orbit2 24s linear infinite; }
-.orbit--2::before { background: #c3aae9; box-shadow: 0 0 18px 6px rgb(161 125 217 / 0.8); }
+.orbit--2 { width: 150%; height: 150%; margin: -75% 0 0 -75%; border-color: rgb(189 145 56 / 0.45); animation: s-orbit2 24s linear infinite; }
+.orbit--2::before { background: #d3ab52; box-shadow: 0 0 18px 6px rgb(211 171 82 / 0.6); }
 .seal { animation: s-spin 22s linear infinite; }
 .seal-wrap { animation: s-float 7s ease-in-out infinite; }
 
@@ -55,14 +68,14 @@
 .cyl { --w: 232px; --r: calc(var(--w) * var(--k, 1.42)); perspective: 1500px; height: calc(var(--w) * 1.62); }
 .cyl-ring { position: relative; width: var(--w); height: 100%; margin: 0 auto; transform-style: preserve-3d; animation: s-spinY 46s linear infinite; }
 .cyl:hover .cyl-ring { animation-play-state: paused; }
-.cyl-card { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; transform: rotateY(calc(var(--i) * 360deg / var(--n, 8))) translateZ(var(--r)); backface-visibility: hidden; background: #1c0f33; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 40px 60px -30px #000; }
+.cyl-card { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; transform: rotateY(calc(var(--i) * 360deg / var(--n, 8))) translateZ(var(--r)); backface-visibility: hidden; background: #1c0f33; box-shadow: 0 0 0 1px rgb(40 23 70 / 0.08), 0 40px 60px -28px rgb(40 23 70 / 0.65); }
 .cyl-tilt { transform: translateZ(calc(var(--r) * -0.55)) rotateX(-7deg); transform-style: preserve-3d; height: 100%; }
 @media (max-width: 640px) { .cyl { --w: 158px; } }
 
 /* ── Cartes empilées ── */
 /* L'empilement n'a lieu que si une carte tient entière dans l'écran ; sinon elles se suivent simplement. */
 @media (min-width: 1024px) and (min-height: 700px) {
-  .stack-card { position: sticky; top: calc(84px + var(--i) * 22px); transform-origin: 50% 0; transform: scale(calc(1 - var(--out, 0) * 0.07)) rotate(calc(var(--out, 0) * var(--dir, 1) * -2.2deg)); filter: brightness(calc(1 - var(--out, 0) * 0.38)); will-change: transform; }
+  .stack-card { position: sticky; top: calc(84px + var(--i) * 22px); transform-origin: 50% 0; transform: scale(calc(1 - var(--out, 0) * 0.07)) rotate(calc(var(--out, 0) * var(--dir, 1) * -2.2deg)); filter: brightness(calc(1 - var(--out, 0) * 0.16)); will-change: transform; }
 }
 .stack-img { transform: rotate(calc((1 - var(--p, 1)) * var(--dir, 1) * 9deg)) scale(calc(0.86 + var(--p, 1) * 0.14)); transition: transform 0.2s linear; }
 
@@ -75,7 +88,7 @@
 .motion-on [data-reveal="flip"] { transform: perspective(900px) rotateY(-62deg) translateX(-30px); transform-origin: 0 50%; }
 .motion-on [data-reveal="spin"] { transform: rotate(-14deg) scale(0.8); }
 .motion-on [data-reveal="tip"] { transform: perspective(900px) rotateX(48deg) translateY(40px); transform-origin: 50% 100%; }
-.motion-on [data-reveal].is-in { opacity: 1; transform: none; }
+.motion-on [data-reveal][data-in] { opacity: 1; transform: none; }
 
 /* ── Premium ── */
 .premium { position: relative; isolation: isolate; }
@@ -89,8 +102,8 @@
 /* ── Anneaux de fin ── */
 .rings { perspective: 900px; }
 .ring { position: absolute; top: 50%; width: 62%; aspect-ratio: 1; margin-top: -31%; border-radius: 50%; border: clamp(10px, 2.2vw, 26px) solid; transform-style: preserve-3d; }
-.ring--a { left: 4%; border-color: #8055c7; animation: s-ringA 9s ease-in-out infinite; box-shadow: 0 0 80px -10px rgb(128 85 199 / 0.8), inset 0 0 40px -10px rgb(128 85 199 / 0.8); }
-.ring--b { right: 4%; border-color: var(--light-2); animation: s-ringB 9s ease-in-out infinite; box-shadow: 0 0 80px -10px rgb(255 217 138 / 0.7), inset 0 0 40px -10px rgb(255 217 138 / 0.7); }
+.ring--a { left: 4%; border-color: #8055c7; animation: s-ringA 9s ease-in-out infinite; box-shadow: 0 0 70px -14px rgb(128 85 199 / 0.7), inset 0 0 36px -14px rgb(128 85 199 / 0.6); }
+.ring--b { right: 4%; border-color: #d3ab52; animation: s-ringB 9s ease-in-out infinite; box-shadow: 0 0 70px -14px rgb(211 171 82 / 0.75), inset 0 0 36px -14px rgb(211 171 82 / 0.6); }
 @keyframes s-ringA { 0%, 100% { transform: rotateY(-52deg) rotateX(14deg); } 50% { transform: rotateY(52deg) rotateX(-14deg); } }
 @keyframes s-ringB { 0%, 100% { transform: rotateY(52deg) rotateX(-14deg); } 50% { transform: rotateY(-52deg) rotateX(14deg); } }
 
