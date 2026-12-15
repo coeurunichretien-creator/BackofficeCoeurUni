@@ -79,6 +79,35 @@ function EventForm({ initial, onDone }: { initial: Form; onDone: () => void }) {
   );
 }
 
+/** Contrôle des entrées par l'équipe : la référence du billet est saisie, ou lue par une douchette (elle écrit dans le champ et valide). */
+function CheckIn({ id, onDone }: { id: string; onDone: () => void }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [last, setLast] = useState<{ tone: "ok" | "warn" | "danger"; text: string } | null>(null);
+  const verify = async () => {
+    const ref = code.trim();
+    if (!ref || busy) return;
+    setBusy(true);
+    try {
+      const r = await api("POST", `/events/${id}/checkin`, { code: ref });
+      const who = r.name ? `${r.name}${r.tierName ? `, ${r.tierName}` : ""}` : "";
+      setLast(r.result === "ok" ? { tone: "ok", text: `Entrée validée : ${who}` } : r.result === "deja" ? { tone: "warn", text: `Billet déjà utilisé : ${who}${r.enteredAt ? `, entré le ${dateTime(r.enteredAt)}` : ""}` } : { tone: "danger", text: `Aucun billet ${ref.toUpperCase()} pour cet événement` });
+      if (r.result === "ok") { setCode(""); onDone(); }
+    } catch (err) { setLast({ tone: "danger", text: (err as Error).message }); } finally { setBusy(false); }
+  };
+  const tones = { ok: "bg-ok-50 text-ok", warn: "bg-warn-50 text-warn", danger: "bg-danger-50 text-danger" };
+  return (
+    <div><p className="mb-1.5 font-display font-semibold">Contrôle des entrées</p>
+      <form className="flex gap-2" onSubmit={(ev) => { ev.preventDefault(); verify(); }}>
+        <Input aria-label="Référence du billet" placeholder="Référence du billet, par exemple CU-AB12CD" value={code} onChange={(ev) => setCode(ev.target.value)} autoCapitalize="characters" autoComplete="off" />
+        <Button type="submit" loading={busy} disabled={!code.trim()}>Valider</Button>
+      </form>
+      <p className="mt-1.5 text-[13px] text-muted">Chaque place a sa référence, imprimée sous le QR code du billet. Une place ne peut être validée qu'une fois.</p>
+      {last && <p role="status" className={`mt-2 rounded-xl px-4 py-2.5 text-[14px] font-medium ${tones[last.tone]}`}>{last.text}</p>}
+    </div>
+  );
+}
+
 function Detail({ id, onChanged, onEdit, onClose }: { id: string; onChanged: () => void; onEdit: (f: Form) => void; onClose: () => void }) {
   const { say, ask } = useFeedback();
   const { data: e, error, reload } = useApi(`/events/${id}`);
@@ -118,6 +147,7 @@ function Detail({ id, onChanged, onEdit, onClose }: { id: string; onChanged: () 
         <Info label="Entrées validées"><span className="tnum">{num(e.sales.entered)} sur {num(e.sales.seats)}</span></Info>
         <Info label="Vues de la fiche"><span className="tnum">{num(e.views)}</span></Info>
       </dl>
+      {e.status === "PUBLISHED" && c.mode !== "open" && e.sales.seats > 0 && <CheckIn id={id} onDone={reload} />}
       {e.orders.length > 0 && (
         <div><p className="mb-1.5 font-display font-semibold">Réservations</p>
           <ul className="divide-y divide-line/70 rounded-xl border border-line text-[14px]">{e.orders.slice(0, 50).map((o: any) => <li key={o.id} className="flex items-center justify-between gap-3 px-4 py-2"><span className="min-w-0"><Link href={`/admin/membres/${o.user.id}`} className="font-medium hover:underline">{o.user.name}</Link><span className="block text-[13px] text-muted">{o.qty} × {o.tierName ?? "Entrée libre"}, {o.code}</span></span><span className="flex items-center gap-2">{o.status === "REFUNDED" && <Badge>Remboursé</Badge>}<span className="tnum font-semibold">{o.total ? fcfa(o.total) : "Gratuit"}</span></span></li>)}</ul></div>
