@@ -245,7 +245,17 @@ export default async function Home() {
       <section id="telecharger" aria-labelledby="telecharger-titre" className="relative scroll-mt-10 overflow-hidden" style={v({ "--x": "24%", "--y": "50%" })}>
         <div aria-hidden className="glow" /><div aria-hidden className="dust" />
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 px-5 py-28 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:py-40">
-          <div aria-hidden data-reveal="spin" className="rings relative mx-auto aspect-[16/11] w-full max-w-[420px]"><span className="ring ring--a" /><span className="ring ring--b" /></div>
+          {/* Les membres en cercle autour du logo : on vient pour des raisons différentes, on se retrouve au même endroit. */}
+          <div aria-hidden data-reveal="spin" className="circle-team relative mx-auto aspect-square w-full max-w-[400px]">
+            <div className="circle-team-ring absolute inset-0">
+              {REASONS.map(({ id, pos }, i) => (
+                <span key={id} className="circle-team-dot" style={v({ "--i": i, "--n": REASONS.length })}>
+                  <Image src={LANDING.reasons.items[id].image} alt="" fill sizes="110px" className={`object-cover ${pos}`} />
+                </span>
+              ))}
+            </div>
+            <span className="absolute inset-0 grid place-items-center"><span className="grid size-[30%] place-items-center rounded-full bg-[#54318f] shadow-[0_0_80px_0_rgb(128_85_199/0.55)]"><Mark size={60} tone="white" /></span></span>
+          </div>
           <div className="min-w-0">
             <h2 id="telecharger-titre" data-reveal="tip" className={`${H2} site-lightText max-w-[12ch]`}>{L.download.title}</h2>
             <p data-reveal="up" className="mt-5 max-w-[40ch] text-[18px] text-muted">{L.download.text}</p>

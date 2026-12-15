@@ -13,9 +13,9 @@ export const LANDING = {
   "wordsA": [
     "Rencontre",
     "Prière",
-    "Mariage",
+    "Amitié",
     "Louange",
-    "Fidélité",
+    "Entraide",
     "Famille"
   ],
   "wordsB": [
@@ -28,7 +28,7 @@ export const LANDING = {
   ],
   "reasons": {
     "title": "On ne vient pas tous pour la même raison",
-    "text": "À l'inscription, chacun dit ce qu'il vient chercher, une ou plusieurs raisons. Seuls ceux qui cherchent l'âme sœur apparaissent dans l'espace Rencontres.",
+    "text": "À l'inscription, chacun choisit ce qu'il vient chercher, une ou plusieurs raisons. Seuls ceux qui cherchent l'âme sœur apparaissent dans l'espace Rencontres ; tous les autres profitent du reste de l'application.",
     "items": {
       "mariage": {
         "label": "Mariage",
@@ -49,7 +49,7 @@ export const LANDING = {
         "image": "/img/amis.jpg",
         "alt": "Trois amies qui rient ensemble",
         "title": "Se faire des amis",
-        "text": "Des frères et sœurs avec qui échanger, s'écrire et partager sa foi au quotidien, même avant de trouver l'amour.",
+        "text": "Des frères et sœurs avec qui échanger, s'écrire et partager sa foi au quotidien.",
         "points": [
           "Témoignages, publications et stories",
           "Des messages écrits et vocaux entre amis",
@@ -98,8 +98,8 @@ export const LANDING = {
     }
   },
   "profiles": {
-    "title": "Des célibataires qui veulent s'engager",
-    "text": "Ici, tout le monde cherche la même chose : une relation sérieuse, bâtie sur la foi, qui mène au mariage.",
+    "title": "Des membres qui partagent votre foi",
+    "text": "Des amis à se faire, des frères et sœurs avec qui prier, des bénévoles, et des célibataires qui cherchent l'âme sœur. Chacun indique sa confession, sa ville et ce qu'il vient chercher.",
     "note": "Profils d'exemple, pour illustrer l'application.",
     "list": [
       {
@@ -172,7 +172,7 @@ export const LANDING = {
     "label": "La pensée du jour, chaque matin dans l'application"
   },
   "trust": {
-    "title": "Chercher l'amour demande de la confiance",
+    "title": "Une communauté se bâtit sur la confiance",
     "items": [
       {
         "title": "Des comptes certifiés",
@@ -194,7 +194,7 @@ export const LANDING = {
   },
   "premium": {
     "title": "L'essentiel est gratuit",
-    "text": "S'inscrire, créer son profil, liker, discuter après un match, prier et lire la pensée du jour ne coûtent rien. Premium vous fait gagner du temps.",
+    "text": "S'inscrire, se faire des amis, publier, confier une intention de prière, lire la pensée du jour, liker et discuter après un match ne coûtent rien. Premium vous fait gagner du temps.",
     "discovery": "Parcourir tous les profils dans l'onglet Découverte",
     "seeLikes": "Voir qui vous a liké",
     "unlimitedLikes": "Liker sans limite quotidienne",
@@ -203,8 +203,8 @@ export const LANDING = {
     "morePrayers": "Confier plus d'intentions de prière"
   },
   "download": {
-    "title": "Votre histoire peut commencer ici",
-    "text": "L'inscription est gratuite. Il faut avoir 18 ans et chercher une relation sérieuse."
+    "title": "Votre place vous attend",
+    "text": "L'inscription est gratuite et ouverte à tous les chrétiens de 18 ans et plus, que vous veniez pour des amis, la prière, la foi, servir ou rencontrer l'âme sœur."
   }
 };
 

@@ -23,7 +23,7 @@ export default async function Prevenir() {
           <h1 className="font-display text-[clamp(2rem,8vw,3rem)] leading-[1.05] font-semibold text-ink">L'application arrive bientôt</h1>
           <p className="mt-4 max-w-[42ch] text-[17.5px] text-muted">Rejoignez les premiers membres de CoeurUni. Laissez votre adresse et nous vous écrirons le jour de la sortie, sans autre message.</p>
           <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden rounded-[28px] lg:block">
-            <Image src="/img/rencontre.jpg" alt="Un couple souriant assis devant une église" fill sizes="440px" className="object-cover object-[50%_25%]" />
+            <Image src="/img/communaute.jpg" alt="Un groupe de jeunes chrétiens devant une église" fill sizes="440px" className="object-cover object-[50%_45%]" />
           </div>
         </div>
         <div className="rounded-[28px] bg-white px-5 py-7 shadow-[0_24px_60px_-34px_rgb(40_23_70/0.45)] sm:px-8 sm:py-9">

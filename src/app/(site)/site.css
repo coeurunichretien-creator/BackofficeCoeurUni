@@ -99,13 +99,11 @@
 .shine { position: absolute; inset: 0; overflow: hidden; border-radius: 36px; pointer-events: none; }
 .shine::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgb(255 236 180 / 0.2), transparent); animation: s-shine 5.5s ease-in-out infinite; }
 
-/* ── Anneaux de fin ── */
-.rings { perspective: 900px; }
-.ring { position: absolute; top: 50%; width: 62%; aspect-ratio: 1; margin-top: -31%; border-radius: 50%; border: clamp(10px, 2.2vw, 26px) solid; transform-style: preserve-3d; }
-.ring--a { left: 4%; border-color: #8055c7; animation: s-ringA 9s ease-in-out infinite; box-shadow: 0 0 70px -14px rgb(128 85 199 / 0.7), inset 0 0 36px -14px rgb(128 85 199 / 0.6); }
-.ring--b { right: 4%; border-color: #d3ab52; animation: s-ringB 9s ease-in-out infinite; box-shadow: 0 0 70px -14px rgb(211 171 82 / 0.75), inset 0 0 36px -14px rgb(211 171 82 / 0.6); }
-@keyframes s-ringA { 0%, 100% { transform: rotateY(-52deg) rotateX(14deg); } 50% { transform: rotateY(52deg) rotateX(-14deg); } }
-@keyframes s-ringB { 0%, 100% { transform: rotateY(52deg) rotateX(-14deg); } 50% { transform: rotateY(-52deg) rotateX(14deg); } }
+/* ── Cercle des membres, en fin de page : les photos tournent autour du logo en restant droites ── */
+.circle-team::before { content: ""; position: absolute; inset: 13%; border-radius: 50%; border: 1.5px dashed rgb(128 85 199 / 0.35); }
+.circle-team-ring { animation: s-spin 48s linear infinite; }
+.circle-team-dot { position: absolute; left: 50%; top: 50%; width: 25%; aspect-ratio: 1; margin: -12.5% 0 0 -12.5%; transform: rotate(calc(360deg / var(--n) * var(--i))) translateY(-148%) rotate(calc(-360deg / var(--n) * var(--i))); }
+.circle-team-dot > img { border-radius: 50%; box-shadow: 0 0 0 5px #fff, 0 18px 40px -14px rgb(40 23 70 / 0.55); animation: s-spin 48s linear infinite reverse; }
 
 /* ── Cinq raisons : chaque image arrive de biais et se redresse au défilement (--p), le grand numéro monte, la bulle surgit ── */
 .reasons-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgb(128 85 199 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(128 85 199 / 0.09) 1px, transparent 1px); background-size: 96px 96px; mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent); }
