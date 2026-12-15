@@ -10,7 +10,16 @@ import { useSettings } from "@/lib/config";
 import { dateTime, day, fcfa, num, toLocalInput } from "@/lib/format";
 
 type Tier = { id?: string; name: string; perks: string; presale: number; door: number; seats: number };
-type Form = { id?: string; title: string; category: string; imageUrl: string | null; startsAt: string; durationH: number; online: boolean; onlineUrl: string; country: string; city: string; place: string; description: string; program: string; organizerName: string; seats: number; paid: boolean; tiers: Tier[] };
+type Form = { id?: string; title: string; category: string; imageUrl: string | null; startsAt: string; durationH: number; online: boolean; onlineUrl: string; country: string; city: string; place: string; description: string; program: string; organizerName: string; seats: number; mode: Mode; videoUrl: string; tiers: Tier[] };
+type Mode = "open" | "registration" | "tickets";
+const MODES: { value: Mode; label: string; text: string }[] = [
+  { value: "open", label: "Entrée libre", text: "Sans inscription ni billet : chacun vient librement. Aucune place n'est comptée." },
+  { value: "registration", label: "Inscription gratuite", text: "Les membres réservent leur place sans payer. Le nombre de places est limité." },
+  { value: "tickets", label: "Billets payants", text: "Les membres achètent leur billet. Les frais de service s'ajoutent au prix pour l'acheteur." },
+];
+const MODE_LABEL: Record<string, string> = Object.fromEntries(MODES.map((m) => [m.value, m.label]));
+/** Même contrôle que le serveur, pour prévenir avant l'envoi : un lien youtube.com ou youtu.be. */
+const isYoutube = (u: string) => /^[\w-]{11}$/.test(u.trim()) || /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)[\w-]{11}/.test(u);
 
 function EventForm({ initial, onDone }: { initial: Form; onDone: () => void }) {
   const s = useSettings();
@@ -19,10 +28,10 @@ function EventForm({ initial, onDone }: { initial: Form; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const setTier = (i: number, p: Partial<Tier>) => setF({ ...f, tiers: f.tiers.map((t, n) => (n === i ? { ...t, ...p } : t)) });
   const cities: string[] = s?.countries[f.country] ?? [];
-  const problem = f.title.trim().length < 5 ? "Titre trop court." : !f.startsAt ? "Indiquez la date." : f.place.trim().length < 2 ? "Indiquez le lieu." : f.description.trim().length < 10 ? "Décrivez l'événement." : f.organizerName.trim().length < 2 ? "Indiquez l'organisateur." : f.paid && (!f.tiers.length || f.tiers.some((t) => t.name.trim().length < 2 || t.seats < 1)) ? "Complétez chaque type de billet." : !f.paid && f.seats < 1 ? "Indiquez le nombre de places." : null;
+  const problem = f.title.trim().length < 5 ? "Titre trop court." : !f.startsAt ? "Indiquez la date." : f.place.trim().length < 2 ? "Indiquez le lieu." : f.description.trim().length < 10 ? "Décrivez l'événement." : f.organizerName.trim().length < 2 ? "Indiquez l'organisateur." : f.mode === "tickets" && (!f.tiers.length || f.tiers.some((t) => t.name.trim().length < 2 || t.seats < 1)) ? "Complétez chaque type de billet." : f.mode === "registration" && f.seats < 1 ? "Indiquez le nombre de places." : f.videoUrl.trim() && !isYoutube(f.videoUrl) ? "Le lien vidéo doit être un lien YouTube." : null;
   const save = async () => {
     setBusy(true);
-    const body = { title: f.title, category: f.category, imageUrl: f.imageUrl, startsAt: new Date(f.startsAt).toISOString(), durationH: f.durationH, online: f.online, onlineUrl: f.online ? f.onlineUrl || null : null, country: f.online ? "" : f.country, city: f.online ? "" : f.city, place: f.place, description: f.description, program: f.program.split("\n").map((l) => l.trim()).filter(Boolean), organizerName: f.organizerName, ...(f.paid ? { tiers: f.tiers.map((t) => ({ ...t, door: Math.max(t.door, t.presale) })) } : { seats: f.seats, tiers: [] }) };
+    const body = { title: f.title, category: f.category, imageUrl: f.imageUrl, startsAt: new Date(f.startsAt).toISOString(), durationH: f.durationH, online: f.online, onlineUrl: f.online ? f.onlineUrl || null : null, country: f.online ? "" : f.country, city: f.online ? "" : f.city, place: f.place, description: f.description, program: f.program.split("\n").map((l) => l.trim()).filter(Boolean), organizerName: f.organizerName, videoUrl: f.videoUrl.trim() || null, openEntry: f.mode === "open", ...(f.mode === "tickets" ? { tiers: f.tiers.map((t) => ({ ...t, door: Math.max(t.door, t.presale) })) } : f.mode === "registration" ? { seats: f.seats, tiers: [] } : { tiers: [] }) };
     try { await api(f.id ? "PUT" : "POST", f.id ? `/events/${f.id}` : "/events", body); say(f.id ? "Événement modifié." : "Événement publié."); onDone(); } catch (e) { say((e as Error).message, "danger"); } finally { setBusy(false); }
   };
   return (
@@ -45,9 +54,11 @@ function EventForm({ initial, onDone }: { initial: Form; onDone: () => void }) {
       <Field label={f.online ? "Plateforme (Zoom, YouTube…)" : "Lieu"}><Input value={f.place} onChange={(e) => setF({ ...f, place: e.target.value })} maxLength={120} /></Field>
       <Field label="Description"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} maxLength={3000} className="min-h-32" /></Field>
       <Field label="Programme" hint="Une étape par ligne."><Textarea value={f.program} onChange={(e) => setF({ ...f, program: e.target.value })} placeholder={"18h00 Accueil\n18h30 Louange"} /></Field>
+      <Field label="Vidéo YouTube (facultatif)" hint="Bande-annonce ou extrait, affiché sur la fiche de l'événement."><Input value={f.videoUrl} onChange={(e) => setF({ ...f, videoUrl: e.target.value })} placeholder="https://www.youtube.com/watch?v=…" maxLength={300} /></Field>
       <div className="space-y-3 rounded-xl border border-line p-4">
-        <Switch label="Événement payant" hint="Les frais de service s'ajoutent au prix pour l'acheteur." checked={f.paid} onChange={(paid) => setF({ ...f, paid, tiers: paid && !f.tiers.length ? [{ name: "Standard", perks: "", presale: 2000, door: 2000, seats: 100 }] : f.tiers })} />
-        {!f.paid ? <Field label="Nombre de places" className="max-w-44"><Input type="number" min={1} value={f.seats} onChange={(e) => setF({ ...f, seats: +e.target.value || 0 })} /></Field> : (
+        <Segmented label="Participation" value={f.mode} onChange={(mode) => setF({ ...f, mode: mode as Mode, seats: mode === "registration" && f.seats < 1 ? 100 : f.seats, tiers: mode === "tickets" && !f.tiers.length ? [{ name: "Standard", perks: "", presale: 2000, door: 2000, seats: 100 }] : f.tiers })} options={MODES.map(({ value, label }) => ({ value, label }))} />
+        <p className="text-[13.5px] text-muted">{MODES.find((m) => m.value === f.mode)!.text}</p>
+        {f.mode === "open" ? null : f.mode === "registration" ? <Field label="Nombre de places" className="max-w-44"><Input type="number" min={1} value={f.seats} onChange={(e) => setF({ ...f, seats: +e.target.value || 0 })} /></Field> : (
           <>
             {f.tiers.map((t, i) => (
               <div key={t.id ?? i} className="grid grid-cols-2 gap-3 rounded-lg bg-mist p-3 sm:grid-cols-[1.3fr_1fr_1fr_0.8fr_auto]">
@@ -78,11 +89,11 @@ function Detail({ id, onChanged, onEdit, onClose }: { id: string; onChanged: () 
   if (error) return <ErrorNote message={error} />;
   if (!e) return <Rows />;
   const c = e.card;
-  const toForm = (): Form => ({ id: e.id, title: e.title, category: e.category, imageUrl: e.imageUrl, startsAt: toLocalInput(e.startsAt), durationH: e.durationH, online: e.online, onlineUrl: e.onlineUrl ?? "", country: e.country, city: e.city, place: e.place, description: e.description, program: e.program.join("\n"), organizerName: e.organizerName, seats: e.seats, paid: e.tiers.length > 0, tiers: e.tiers.map((t: any) => ({ id: t.id, name: t.name, perks: t.perks, presale: t.presale, door: t.door, seats: t.seats })) });
+  const toForm = (): Form => ({ id: e.id, title: e.title, category: e.category, imageUrl: e.imageUrl, startsAt: toLocalInput(e.startsAt), durationH: e.durationH, online: e.online, onlineUrl: e.onlineUrl ?? "", country: e.country, city: e.city, place: e.place, description: e.description, program: e.program.join("\n"), organizerName: e.organizerName, seats: e.seats, mode: c.mode, videoUrl: e.videoUrl ?? "", tiers: e.tiers.map((t: any) => ({ id: t.id, name: t.name, perks: t.perks, presale: t.presale, door: t.door, seats: t.seats })) });
   return (
     <div className="space-y-5">
       {e.imageUrl && <img src={e.imageUrl} alt="" className="aspect-[16/8] w-full rounded-xl object-cover" />}
-      <div><div className="mb-1.5 flex flex-wrap gap-1.5"><ContentStatus status={e.status} /><Badge>{e.category}</Badge>{c.featured && <Badge tone="brand"><Star size={12} weight="fill" />À la une jusqu'au {day(e.featuredUntil)}</Badge>}{c.ended && <Badge>Terminé</Badge>}</div>
+      <div><div className="mb-1.5 flex flex-wrap gap-1.5"><ContentStatus status={e.status} /><Badge>{e.category}</Badge><Badge>{MODE_LABEL[c.mode]}</Badge>{c.featured && <Badge tone="brand"><Star size={12} weight="fill" />À la une jusqu'au {day(e.featuredUntil)}</Badge>}{c.ended && <Badge>Terminé</Badge>}</div>
         <h3 className="font-display text-[21px] leading-snug font-semibold">{e.title}</h3>
         <p className="text-[14px] text-muted">{dateTime(e.startsAt)}, {e.online ? `en ligne (${e.place})` : `${e.place}, ${e.city}`}</p>
         <p className="text-[14px] text-muted">Par {e.organizer ? <Link className="font-semibold text-brand-700 underline" href={`/admin/membres/${e.organizer.id}`}>{e.organizer.name}</Link> : <strong className="font-semibold text-ink">{e.organizerName}</strong>}{e.organizer ? "" : " (événement officiel)"}</p></div>
@@ -95,11 +106,13 @@ function Detail({ id, onChanged, onEdit, onClose }: { id: string; onChanged: () 
       )}
       {e.rejectReason && <p className="rounded-xl bg-danger-50 px-4 py-3 text-[14px] text-danger">Motif du refus : {e.rejectReason}</p>}
       <p className="text-[14.5px] whitespace-pre-wrap">{e.description}</p>
+      {e.videoUrl && <p className="text-[14px]"><span className="text-muted">Vidéo : </span><a className="font-semibold break-all text-brand-700 underline" href={e.videoUrl} target="_blank" rel="noreferrer">{e.videoUrl}</a></p>}
       {e.program.length > 0 && <ul className="list-disc space-y-0.5 pl-5 text-[14px] text-muted">{e.program.map((p: string, i: number) => <li key={i}>{p}</li>)}</ul>}
       <dl className="rounded-xl border border-line px-4 py-1">
-        <Info label="Places réservées"><span className="tnum">{num(e.taken)} sur {num(e.seats)}</span></Info>
+        <Info label="Participation">{MODE_LABEL[c.mode]}</Info>
+        {c.mode !== "open" && <Info label="Places réservées"><span className="tnum">{num(e.taken)} sur {num(e.seats)}</span></Info>}
         {e.tiers.map((t: any) => <Info key={t.id} label={`Billet ${t.name}`}><span className="tnum">{fcfa(t.presale)}{t.door !== t.presale ? `, puis ${fcfa(t.door)}` : ""} · {t.taken}/{t.seats}</span></Info>)}
-        {e.tiers.length === 0 && <Info label="Tarif">Gratuit</Info>}
+        {e.tiers.length === 0 && <Info label="Tarif">{c.mode === "open" ? "Gratuit, sans inscription" : "Gratuit"}</Info>}
         <Info label="Recette de l'organisateur"><span className="tnum">{fcfa(e.sales.organizerRevenue)}</span></Info>
         <Info label="Frais de service CoeurUni"><span className="tnum">{fcfa(e.sales.fees)}</span></Info>
         <Info label="Entrées validées"><span className="tnum">{num(e.sales.entered)} sur {num(e.sales.seats)}</span></Info>
@@ -128,12 +141,13 @@ function Events() {
   const [open, setOpen] = useState<string | null>(null);
   const [form, setForm] = useState<Form | null>(null);
   const changed = () => { reload(); refreshTodo(); };
-  const blank = (): Form => ({ title: "", category: s?.lists.eventCategories[0] ?? "", imageUrl: null, startsAt: "", durationH: 3, online: false, onlineUrl: "", country: Object.keys(s?.countries ?? {})[0] ?? "", city: (Object.values(s?.countries ?? {})[0] as string[] | undefined)?.[0] ?? "", place: "", description: "", program: "", organizerName: "CoeurUni", seats: 100, paid: false, tiers: [] });
+  const blank = (): Form => ({ title: "", category: s?.lists.eventCategories[0] ?? "", imageUrl: null, startsAt: "", durationH: 3, online: false, onlineUrl: "", country: Object.keys(s?.countries ?? {})[0] ?? "", city: (Object.values(s?.countries ?? {})[0] as string[] | undefined)?.[0] ?? "", place: "", description: "", program: "", organizerName: "CoeurUni", seats: 100, mode: "registration", videoUrl: "", tiers: [] });
   const cols: Col<any>[] = [
     { head: "Événement", cell: (e) => <div className="flex items-center gap-3">{e.imageUrl ? <img src={e.imageUrl} alt="" loading="lazy" className="h-11 w-16 shrink-0 rounded-md object-cover" /> : <span className="h-11 w-16 shrink-0 rounded-md bg-mist" />}<div className="min-w-0"><p className="max-w-[40ch] truncate font-semibold">{e.title}</p><p className="text-[13px] text-muted">{e.organizer ? e.organizer.name : `${e.organizerName} (officiel)`}{e.organizer?.pro ? " · Pro" : ""}</p></div></div> },
     { head: "Date", cell: (e) => <span className="whitespace-nowrap text-muted">{dateTime(e.startsAt)}</span> },
+    { head: "Catégorie", cell: (e) => <span className="block max-w-[22ch] truncate text-muted" title={e.category}>{e.category}</span> },
     { head: "Lieu", cell: (e) => <span className="text-muted">{e.online ? "En ligne" : e.city}</span> },
-    { head: "Places", align: "right", cell: (e) => `${num(e.taken)} / ${num(e.seats)}` },
+    { head: "Places", align: "right", cell: (e) => e.mode === "open" ? <span className="text-muted">Entrée libre</span> : `${num(e.taken)} / ${num(e.seats)}` },
     { head: "Prix", align: "right", cell: (e) => e.free ? "Gratuit" : `dès ${fcfa(e.fromPrice)}` },
     { head: "État", cell: (e) => <div className="flex gap-1"><ContentStatus status={e.status} />{e.featured && <Badge tone="brand">À la une</Badge>}</div> },
   ];

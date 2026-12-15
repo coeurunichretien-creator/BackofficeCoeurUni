@@ -6,12 +6,13 @@ import { Badge, Button, ErrorNote, Field, IconButton, Input, Modal, PageHeader, 
 import { api, useApi } from "@/lib/api";
 import { cx, fcfa } from "@/lib/format";
 
-type Plan = { id?: string; kind: "PREMIUM" | "PRO" | "BOOST" | "FEATURE"; label: string; months: number; days: number; price: number; note: string; badge: string; position: number; active: boolean };
+type Plan = { id?: string; kind: "PREMIUM" | "PRO" | "BOOST" | "PRAYER" | "FEATURE"; label: string; months: number; days: number; price: number; note: string; badge: string; position: number; active: boolean };
 const KINDS: { kind: Plan["kind"]; title: string; text: string; sub: boolean }[] = [
-  { kind: "PREMIUM", title: "Premium", text: "L'abonnement des membres : likes illimités, voir qui les a likés, filtres avancés.", sub: true },
+  { kind: "PREMIUM", title: "Premium", text: "L'abonnement des membres : onglet Découverte, likes illimités, voir qui les a likés, filtres avancés, messages vocaux plus longs.", sub: true },
   { kind: "PRO", title: "CoeurUni Pro", text: "L'abonnement des organisateurs : événements illimités, tableau de bord, validation des billets.", sub: true },
-  { kind: "BOOST", title: "Boost", text: "Met un profil en avant dans les rencontres pendant quelques jours.", sub: false },
-  { kind: "FEATURE", title: "Mise à la une", text: "Place un événement en tête de liste et sur l'accueil.", sub: false },
+  { kind: "BOOST", title: "Mise en avant d'un profil (Boost)", text: "Met un profil en avant dans les rencontres pendant quelques jours.", sub: false },
+  { kind: "PRAYER", title: "Mise en avant d'une intention de prière", text: "Place l'intention de son auteur en tête du mur de prière, avec la mention « mise en avant ».", sub: false },
+  { kind: "FEATURE", title: "Mise en avant d'un événement (à la une)", text: "Place un événement en tête de liste et sur l'accueil. Les organisateurs Pro ont une réduction, réglée dans « Frais de service ».", sub: false },
 ];
 
 function Plans() {
@@ -62,7 +63,7 @@ function Plans() {
             <Field label="Prix en FCFA"><Input type="number" min={100} step={100} value={edit.price} onChange={(e) => setEdit({ ...edit, price: +e.target.value || 0 })} /></Field>
             <Field label="Ordre d'affichage"><Input type="number" value={edit.position} onChange={(e) => setEdit({ ...edit, position: +e.target.value || 0 })} /></Field>
           </div>
-          <Field label="Précision sous le prix" hint="Par exemple : « 2 500 FCFA par mois »."><Input value={edit.note} onChange={(e) => setEdit({ ...edit, note: e.target.value })} maxLength={80} /></Field>
+          <Field label="Précision sous le prix" hint="Par exemple : « 4 000 FCFA par mois »."><Input value={edit.note} onChange={(e) => setEdit({ ...edit, note: e.target.value })} maxLength={80} /></Field>
           <Field label="Étiquette" hint="Par exemple : « Le plus choisi »."><Input value={edit.badge} onChange={(e) => setEdit({ ...edit, badge: e.target.value })} maxLength={30} /></Field>
           <Switch label="Proposée dans l'application" checked={edit.active} onChange={(active) => setEdit({ ...edit, active })} />
         </div>}

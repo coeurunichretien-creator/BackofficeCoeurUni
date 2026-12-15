@@ -159,9 +159,11 @@ export const LANDING = {
   "premium": {
     "title": "L'essentiel est gratuit",
     "text": "S'inscrire, créer son profil, liker, discuter après un match, prier et lire la pensée du jour ne coûtent rien. Premium vous fait gagner du temps.",
+    "discovery": "Parcourir tous les profils dans l'onglet Découverte",
     "seeLikes": "Voir qui vous a liké",
     "unlimitedLikes": "Liker sans limite quotidienne",
     "advancedFilters": "Filtrer plus finement les profils",
+    "longerVoice": "Envoyer des messages vocaux plus longs",
     "morePrayers": "Confier plus d'intentions de prière"
   },
   "download": {

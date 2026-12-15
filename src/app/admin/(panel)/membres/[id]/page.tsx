@@ -3,10 +3,11 @@ import { ArrowLeft, Gift, Prohibit, Trash } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Certified, Flagged, PAY_KIND, PAY_STATUS, Premium, TARGET, UserStatus } from "@/components/labels";
+import { Certified, ConvLink, Flagged, PAY_KIND, PAY_STATUS, Premium, TARGET, UserStatus, motivationLabels } from "@/components/labels";
 import { Guard, useAdmin } from "@/components/shell";
 import { Avatar, Badge, Button, ErrorNote, Field, Info, Input, Modal, Panel, PanelHead, Rows, Select, Switch, useFeedback } from "@/components/ui";
 import { api, useApi } from "@/lib/api";
+import { useSettings } from "@/lib/config";
 import { ago, dateTime, day, fcfa, num } from "@/lib/format";
 
 function Member() {
@@ -15,10 +16,12 @@ function Member() {
   const { can } = useAdmin();
   const { ask, say } = useFeedback();
   const { data: u, error, reload } = useApi(`/users/${id}`);
+  const { data: convs } = useApi(`/users/${id}/conversations`);
   const [gift, setGift] = useState<{ offer: string; days: string; reason: string } | null>(null);
   const [suspend, setSuspend] = useState<{ days: string; reason: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const write = can("users.write");
+  const labels = motivationLabels(useSettings());
   const act = async (fn: () => Promise<unknown>, done: string) => { setBusy(true); try { await fn(); say(done); await reload(); return true; } catch (e) { say((e as Error).message, "danger"); return false; } finally { setBusy(false); } };
 
   if (error) return <ErrorNote message={error} retry={reload} />;
@@ -35,7 +38,7 @@ function Member() {
           <div>
             <h1 className="font-display text-[26px] leading-tight font-semibold">{u.name}{u.age ? <span className="font-normal text-muted">, {u.age} ans</span> : null}</h1>
             <p className="text-muted">{u.email}</p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5"><UserStatus status={u.status} />{u.certification === "CERTIFIED" && <Certified />}{u.premium && <Premium />}{u.pro && <Badge tone="brand">Pro</Badge>}{u.flagged && <Flagged />}</div>
+            <div className="mt-1.5 flex flex-wrap gap-1.5"><UserStatus status={u.status} />{u.certification === "CERTIFIED" && <Certified />}{u.premium && <Premium />}{u.pro && <Badge tone="brand">Pro</Badge>}{p && !u.dating && <Badge>Hors rencontres</Badge>}{u.flagged && <Flagged />}</div>
           </div>
         </div>
         {write && u.status !== "DELETED" && (
@@ -53,10 +56,18 @@ function Member() {
         <div className="space-y-5 lg:col-span-2">
           <Panel>
             <PanelHead title="Profil" />
+            {p?.coverUrl && (
+              <div className="relative border-b border-line">
+                <img src={p.coverUrl} alt={`Photo de couverture de ${u.name}`} className="aspect-[16/5] w-full object-cover" />
+                {write && u.status !== "DELETED" && <Button size="sm" variant="dangerSoft" className="absolute right-3 bottom-3" icon={<Trash size={14} />} onClick={() => ask({ title: "Retirer la photo de couverture ?", text: "À faire si la photo est inappropriée. L'image est supprimée et le membre est prévenu par une notification ; il peut en choisir une autre.", confirm: "Retirer la photo", danger: true, run: async () => { await api("PATCH", `/users/${id}`, { removeCover: true }); await reload(); }, done: "Photo de couverture retirée." })}>Retirer la couverture</Button>}
+              </div>
+            )}
             {p ? (
               <div className="grid gap-x-8 px-5 py-2 sm:grid-cols-2">
                 <dl><Info label="Genre">{p.gender === "FEMME" ? "Femme" : "Homme"}</Info><Info label="Né(e) le">{day(p.birthDate)}</Info><Info label="Lieu">{p.city}, {p.country}</Info><Info label="Métier">{p.job || "—"}</Info></dl>
-                <dl><Info label="Confession">{p.confession}</Info><Info label="Pratique">{p.practice}</Info><Info label="Église">{p.church || "—"}</Info><Info label="Recherche">{p.intent}</Info></dl>
+                <dl><Info label="Confession">{p.confession}</Info><Info label="Pratique">{p.practice}</Info><Info label="Église">{p.church || "—"}</Info><Info label="Projet de couple">{p.intent || "—"}</Info></dl>
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-line py-3 sm:col-span-2"><span className="mr-1 text-[13.5px] text-muted">Motivations</span>{(p.motivations ?? []).map((m: string) => <Badge key={m} tone={m === "mariage" ? "brand" : "neutral"}>{labels[m] ?? m}</Badge>)}{!(p.motivations ?? []).length && <span className="text-[14px] text-faint">Aucune</span>}{!u.dating && <span className="basis-full text-[13px] text-muted">Sans la motivation « mariage », ce membre n'apparaît pas dans les rencontres : il ne peut ni liker ni être liké.</span>}</div>
+                {!p.coverUrl && <p className="border-t border-line py-3 text-[13.5px] text-faint sm:col-span-2">Pas de photo de couverture.</p>}
                 {p.bio && <p className="border-t border-line py-3 text-[14px] text-muted sm:col-span-2">{p.bio}</p>}
               </div>
             ) : <p className="px-5 py-6 text-[14px] text-muted">Ce membre n'a pas encore créé son profil.</p>}
@@ -68,6 +79,14 @@ function Member() {
                 <li key={x.id} className="flex items-center justify-between gap-3 px-5 py-3 text-[14px]"><span className="min-w-0"><span className="block truncate font-medium">{x.label || PAY_KIND[x.kind]}</span><span className="text-[13px] text-muted">{dateTime(x.createdAt)}, {x.method}</span></span><span className="flex shrink-0 items-center gap-3"><Badge tone={PAY_STATUS[x.status].tone}>{PAY_STATUS[x.status].label}</Badge><span className="tnum w-24 text-right font-semibold">{fcfa(x.amount)}</span></span></li>
               ))}</ul>
             ) : <p className="px-5 py-6 text-[14px] text-muted">Aucun paiement.</p>}
+          </Panel>
+          <Panel>
+            <PanelHead title="Conversations" description="Avec qui ce membre échange, entre Matchs ou entre amis. Le contenu des messages n'est lisible qu'autour d'un message signalé." />
+            {!convs ? <Rows n={3} /> : convs.items.length ? (
+              <ul className="divide-y divide-line/70">{convs.items.map((c: any) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 px-5 py-3 text-[14px]"><span className="min-w-0">{c.with ? <Link href={`/admin/membres/${c.with.id}`} className="block truncate font-medium hover:underline">{c.with.name}</Link> : <span className="block font-medium text-faint">Compte supprimé</span>}<span className="text-[13px] text-muted">{num(c.messages)} message{c.messages > 1 ? "s" : ""}{c.lastMessageAt ? `, dernier ${ago(c.lastMessageAt)}` : ""}{c.closedAt ? `, fermée le ${day(c.closedAt)}` : ""}</span></span><ConvLink link={c.link} /></li>
+              ))}</ul>
+            ) : <p className="px-5 py-6 text-[14px] text-muted">Aucune conversation.</p>}
           </Panel>
           <Panel>
             <PanelHead title="Signalements reçus" description={`Ce membre a lui-même fait ${num(u.counts.reportsMade)} signalement${u.counts.reportsMade > 1 ? "s" : ""}.`} />
@@ -103,7 +122,7 @@ function Member() {
           </Panel>
           <Panel>
             <PanelHead title="Activité" />
-            <dl className="px-5 py-2">{[["Matchs", u.counts.matches], ["Likes envoyés", u.counts.likesSent], ["Likes reçus", u.counts.likesReceived], ["Amis", u.counts.friends], ["Publications", u.counts.posts], ["Intentions de prière", u.counts.prayers], ["Événements proposés", u.counts.events]].map(([l, v]) => <Info key={l as string} label={l as string}><span className="tnum">{num(v as number)}</span></Info>)}</dl>
+            <dl className="px-5 py-2">{[["Matchs", u.counts.matches], ["Conversations ouvertes", u.counts.conversations], ["Likes envoyés", u.counts.likesSent], ["Likes reçus", u.counts.likesReceived], ["Amis", u.counts.friends], ["Publications", u.counts.posts], ["Intentions de prière", u.counts.prayers], ["Événements proposés", u.counts.events]].map(([l, v]) => <Info key={l as string} label={l as string}><span className="tnum">{num(v as number)}</span></Info>)}</dl>
             <Link href={`/admin/publications?auteur=${id}`} className="block border-t border-line px-5 py-3 text-[14px] font-semibold text-brand-700 hover:underline">Voir ses publications</Link>
           </Panel>
         </div>

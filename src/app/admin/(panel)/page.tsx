@@ -8,7 +8,7 @@ import { ErrorNote, PageHeader, Panel, PanelHead, Rows, Segmented } from "@/comp
 import { useApi } from "@/lib/api";
 import { cx, fcfa, num, plural } from "@/lib/format";
 
-const KIND: Record<string, string> = { PREMIUM: "Abonnements Premium", PRO: "Abonnements Pro", BOOST: "Boosts", FEATURE: "Mises à la une", TICKET: "Billets d'événements" };
+const KIND: Record<string, string> = { PREMIUM: "Abonnements Premium", PRO: "Abonnements Pro", BOOST: "Boosts de profil", PRAYER: "Prières mises en avant", FEATURE: "Événements à la une", TICKET: "Billets d'événements" };
 
 function Delta({ now, before }: { now: number; before: number }) {
   if (!before) return <span className="text-[13px] text-faint">Pas de comparaison</span>;
@@ -76,7 +76,7 @@ function Dashboard() {
                   <div key={l as string} className="flex items-center justify-between py-3"><dt className="flex items-center gap-2 text-muted">{gold && <span className="h-2 w-2 rounded-full bg-gold-400" />}{l}</dt><dd className="tnum font-display text-[18px] font-semibold">{num(v as number)}</dd></div>
                 ))}
               </dl>
-              <div className="border-t border-line px-5 py-3.5 text-[13.5px] text-muted">Sur la période : {plural(d.activity.matches, "match", "matchs")}, {plural(d.activity.messages, "message")}, {plural(d.activity.posts, "publication")}, {plural(d.activity.prayers, "intention")} de prière.</div>
+              <div className="border-t border-line px-5 py-3.5 text-[13.5px] text-muted">Sur la période : {plural(d.activity.matches, "match", "matchs")}, {plural(d.activity.friendships ?? 0, "amitié")}, {plural(d.activity.messages, "message")} dans {plural(d.activity.conversations ?? 0, "conversation")}, {plural(d.activity.posts, "publication")}, {plural(d.activity.prayers, "intention")} de prière.</div>
             </Panel>
             <Panel>
               <PanelHead title="Pays des membres" description={d.genders.length ? d.genders.map((g: any) => `${num(g.count)} ${g.gender === "FEMME" ? "femmes" : "hommes"}`).join(", ") : undefined} />

@@ -1,4 +1,4 @@
-import { CalendarBlank, ChatsCircle, Crown, Eye, Flag, Heart, MapPin, SealCheck, ShieldCheck, Sliders } from "@phosphor-icons/react/dist/ssr";
+import { CalendarBlank, ChatsCircle, Crown, Eye, Flag, Heart, MapPin, Microphone, SealCheck, ShieldCheck, Sliders, SquaresFour } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { GetApp } from "@/components/site/get-app";
@@ -16,7 +16,7 @@ const PILLARS = [
   { id: "foi", bg: "bg-[#241440] text-white", soft: "text-white/70", line: "border-white/15", pos: "" },
 ] as const;
 const TRUST_ICONS = [SealCheck, Flag, ShieldCheck];
-const PREMIUM = [["seeLikes", Eye], ["unlimitedLikes", Heart], ["advancedFilters", Sliders], ["morePrayers", ChatsCircle]] as const;
+const PREMIUM = [["discovery", SquaresFour], ["seeLikes", Eye], ["unlimitedLikes", Heart], ["advancedFilters", Sliders], ["longerVoice", Microphone], ["morePrayers", ChatsCircle]] as const;
 const eventDay = (d: string) => { const t = new Date(d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); return t[0].toUpperCase() + t.slice(1); };
 const H2 = "site-display text-[clamp(2.6rem,6.4vw,5.4rem)]";
 

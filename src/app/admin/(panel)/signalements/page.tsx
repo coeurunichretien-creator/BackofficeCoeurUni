@@ -2,7 +2,7 @@
 import { Flag } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useState } from "react";
-import { ContentStatus, TARGET, UserStatus } from "@/components/labels";
+import { ContentStatus, ConvLink, RECEIPT, TARGET, UserStatus } from "@/components/labels";
 import { Guard, useAdmin } from "@/components/shell";
 import { Avatar, Badge, Button, Drawer, Empty, ErrorNote, Field, Input, PageHeader, Pager, Panel, Rows, Segmented, Select, Table, useFeedback, type Col } from "@/components/ui";
 import { api, qs, useApi } from "@/lib/api";
@@ -42,12 +42,12 @@ function Detail({ id, onDone }: { id: string; onDone: () => void }) {
       <div className="space-y-2">{person("Membre visé", r.accused, r.accusedOpenReports > 1 && <Badge tone="danger">{r.accusedOpenReports} signalements ouverts</Badge>)}{person("Signalé par", r.reporter)}</div>
       {r.target && (
         <div><p className="mb-1.5 flex items-center gap-2 text-[13.5px] font-semibold">{TARGET[r.targetType]} visé<ContentStatus status={r.target.status} /></p>
-          <div className="rounded-xl border border-line bg-mist/60 p-4 text-[14.5px] whitespace-pre-wrap">{r.target.text || <span className="text-faint">Sans texte</span>}{r.target.imageUrl && <img src={r.target.imageUrl} alt="Image du contenu signalé" className="mt-3 max-h-72 rounded-lg" />}{r.target.audioUrl && <audio controls src={r.target.audioUrl} className="mt-3 w-full" />}</div>
-          <p className="mt-1 text-[12.5px] text-faint">Publié le {dateTime(r.target.at)}</p></div>
+          <div className="rounded-xl border border-line bg-mist/60 p-4 text-[14.5px] whitespace-pre-wrap">{r.target.text || <span className="text-faint">Sans texte</span>}{r.target.imageUrl && <img src={r.target.imageUrl} alt="Image du contenu signalé" className="mt-3 max-h-72 rounded-lg" />}{r.target.audioUrl && <audio controls preload="none" src={r.target.audioUrl} className="mt-3 w-full" />}{r.target.audioUrl && r.targetType === "MESSAGE" && <span className="mt-1 block text-[12.5px] text-faint">Message vocal{r.target.audioSec ? ` de ${r.target.audioSec} s` : ""}</span>}{r.target.thanks && <span className="mt-3 block border-t border-line pt-3"><span className="block text-[12.5px] font-semibold text-muted">Remerciement de l'auteur</span>{r.target.thanks}</span>}</div>
+          <p className="mt-1 text-[12.5px] text-faint">Publié le {dateTime(r.target.at)}{r.target.receipt && `, ${RECEIPT[r.target.receipt].toLowerCase()}`}</p></div>
       )}
       {r.context.length > 0 && (
-        <div><p className="mb-1.5 text-[13.5px] font-semibold">Conversation autour du message</p>
-          <div className="space-y-1.5 rounded-xl border border-line p-3">{r.context.map((m: any, i: number) => <p key={i} className={cx("w-fit max-w-[85%] rounded-2xl px-3 py-1.5 text-[14px]", m.mine ? "bg-danger-50 text-ink" : "ml-auto bg-mist text-muted")}>{m.text}</p>)}</div>
+        <div><p className="mb-1.5 flex items-center gap-2 text-[13.5px] font-semibold">Conversation autour du message{r.conversation && <ConvLink link={r.conversation.link} />}</p>
+          <div className="space-y-1.5 rounded-xl border border-line p-3">{r.context.map((m: any, i: number) => <p key={i} className={cx("w-fit max-w-[85%] rounded-2xl px-3 py-1.5 text-[14px]", m.mine ? "bg-danger-50 text-ink" : "ml-auto bg-mist text-muted")}>{m.audioUrl ? <><span className="block text-[12.5px]">Message vocal{m.audioSec ? `, ${m.audioSec} s` : ""}</span><audio controls preload="none" src={m.audioUrl} className="mt-1 h-9 w-56 max-w-full" /></> : m.text}{m.receipt && <span className="mt-0.5 block text-right text-[11.5px] text-faint">{RECEIPT[m.receipt]}</span>}</p>)}</div>
           <p className="mt-1 text-[12.5px] text-faint">En rose : les messages du membre visé. Cette lecture est enregistrée dans le journal.</p></div>
       )}
       {r.status === "OPEN" ? (

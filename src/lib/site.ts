@@ -6,7 +6,7 @@ export type Landing = typeof LANDING;
 export type LegalPage = { title: string; updated: string; text: string };
 export type SiteData = {
   landing: Landing;
-  premiumPerks: Record<"seeLikes" | "unlimitedLikes" | "advancedFilters" | "morePrayers", boolean>;
+  premiumPerks: Record<"discovery" | "seeLikes" | "unlimitedLikes" | "advancedFilters" | "longerVoice" | "morePrayers", boolean>;
   site: { heroTitle: string; heroText: string; contactEmail: string; instagram: string; facebook: string; tiktok: string; whatsapp: string };
   stores: { androidUrl: string; iosUrl: string; androidAvailable: boolean; iosAvailable: boolean };
   app: { supportEmail: string; cguUrl: string; privacyUrl: string };
@@ -18,7 +18,7 @@ export type SiteData = {
 };
 const FALLBACK: SiteData = {
   landing: LANDING,
-  premiumPerks: { seeLikes: true, unlimitedLikes: true, advancedFilters: true, morePrayers: true },
+  premiumPerks: { discovery: true, seeLikes: true, unlimitedLikes: true, advancedFilters: true, longerVoice: true, morePrayers: true },
   site: { heroTitle: "Deux cœurs, une même foi, un chemin vers le mariage.", heroText: "CoeurUni réunit des chrétiens qui cherchent une rencontre sérieuse, une communauté et de quoi nourrir leur foi chaque jour.", contactEmail: "contact@coeur-uni.com", instagram: "", facebook: "", tiktok: "", whatsapp: "" },
   stores: { androidUrl: "", iosUrl: "", androidAvailable: false, iosAvailable: false },
   app: { supportEmail: "contact@coeur-uni.com", cguUrl: "", privacyUrl: "" },
