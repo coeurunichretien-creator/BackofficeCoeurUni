@@ -1,4 +1,4 @@
-import { BookOpenText, CalendarBlank, ChatsCircle, Crown, Eye, Flag, HandHeart, HandsPraying, Heart, MapPin, Microphone, SealCheck, ShieldCheck, Sliders, SquaresFour, UserPlus } from "@phosphor-icons/react/dist/ssr";
+import { BookOpenText, CalendarBlank, Check, ChatsCircle, Crown, Eye, Flag, HandHeart, HandsPraying, Heart, MapPin, Microphone, SealCheck, ShieldCheck, Sliders, SquaresFour, UserPlus } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { GetApp } from "@/components/site/get-app";
@@ -11,19 +11,15 @@ export const revalidate = 60;
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 // La mise en forme reste dans le code ; les textes et les images viennent du back-office (Réglages, « Page d'accueil »).
-const PILLARS = [
-  { id: "rencontre", bg: "bg-[#6a40b0] text-white", soft: "text-white/75", line: "border-white/20", pos: "object-[50%_22%]" },
-  { id: "communaute", bg: "bg-white text-ink ring-1 ring-line", soft: "text-muted", line: "border-line", pos: "" },
-  { id: "foi", bg: "bg-[#241440] text-white", soft: "text-white/70", line: "border-white/15", pos: "" },
-] as const;
 const HERO_TILES = [
   { label: "Rencontres", src: "/img/rencontre.jpg", alt: "Un couple chrétien souriant", pos: "object-[50%_22%]", place: "right-1 top-[6%] rotate-[4deg] sm:-right-12" },
   { label: "Communauté", src: "/img/communaute.jpg", alt: "Un groupe de jeunes chrétiens devant une église", pos: "object-[50%_45%]", place: "right-0 top-[52%] -rotate-[3deg] sm:-right-16" },
 ];
 // Les cinq raisons de rejoindre CoeurUni, dans l'ordre des motivations proposées à l'inscription.
 const REASONS = [
-  { id: "mariage", pos: "object-[50%_22%]", Icon: Heart }, { id: "amis", pos: "object-[38%_40%]", Icon: UserPlus }, { id: "priere", pos: "object-[58%_40%]", Icon: HandsPraying },
-  { id: "foi", pos: "object-[50%_40%]", Icon: BookOpenText }, { id: "oeuvres", pos: "object-[40%_40%]", Icon: HandHeart },
+  // anchor : les liens du menu (Rencontre, Communauté, Foi) mènent à ces lignes.
+  { id: "mariage", anchor: "rencontre", pos: "object-[50%_22%]", Icon: Heart }, { id: "amis", anchor: "communaute", pos: "object-[38%_40%]", Icon: UserPlus }, { id: "priere", anchor: "priere", pos: "object-[58%_40%]", Icon: HandsPraying },
+  { id: "foi", anchor: "foi", pos: "object-[50%_40%]", Icon: BookOpenText }, { id: "oeuvres", anchor: "engagement", pos: "object-[40%_40%]", Icon: HandHeart },
 ] as const;
 const TRUST_ICONS = [SealCheck, Flag, ShieldCheck];
 const PREMIUM = [["discovery", SquaresFour], ["seeLikes", Eye], ["unlimitedLikes", Heart], ["advancedFilters", Sliders], ["longerVoice", Microphone], ["morePrayers", ChatsCircle]] as const;
@@ -116,8 +112,8 @@ export default async function Home() {
             <p data-reveal="up" className="mx-auto mt-5 max-w-[56ch] text-muted">{reasons.text}</p>
           </div>
           <ol className="mt-10 lg:mt-16">
-            {REASONS.map(({ id, pos, Icon }, i) => { const r = { ...LANDING.reasons.items[id], ...reasons.items?.[id] }; const flip = i % 2 === 1; const n = String(i + 1).padStart(2, "0"); return (
-              <li key={id} data-scroll className="reason grid items-center gap-10 py-14 lg:min-h-[84vh] lg:grid-cols-2 lg:gap-24 lg:py-10" style={v({ "--dir": flip ? -1 : 1 })}>
+            {REASONS.map(({ id, anchor, pos, Icon }, i) => { const r = { ...LANDING.reasons.items[id], ...reasons.items?.[id] }; const flip = i % 2 === 1; const n = String(i + 1).padStart(2, "0"); return (
+              <li key={id} id={anchor} data-scroll className="reason scroll-mt-20 grid items-center gap-10 py-14 lg:min-h-[84vh] lg:grid-cols-2 lg:gap-24 lg:py-10" style={v({ "--dir": flip ? -1 : 1 })}>
                 <div className={`reason-visual relative ${flip ? "lg:order-2" : ""}`}>
                   <span aria-hidden className={`reason-num site-display ${flip ? "right-0 lg:-right-6" : "left-0 lg:-left-6"}`}>{n}</span>
                   <div className="reason-stage relative">
@@ -138,6 +134,9 @@ export default async function Home() {
                   <p data-reveal="up" className="flex items-center gap-4 text-[15px] font-semibold text-brand-600"><span className="tabular-nums">{n}</span><span aria-hidden className="reason-line h-px w-14 origin-left bg-brand-400" />{r.label}</p>
                   <h3 data-reveal="up" className="mt-5 max-w-[16ch] font-display text-[clamp(2.2rem,4.6vw,3.9rem)] leading-[1.02] font-semibold tracking-[-0.025em] text-balance" style={v({ "--d": 1 })}>{r.title}</h3>
                   <p data-reveal="up" className="mt-6 max-w-[42ch] text-[18px] leading-[1.6] text-muted" style={v({ "--d": 2 })}>{r.text}</p>
+                  {r.points?.some(Boolean) && <ul data-reveal="up" className="mt-7 max-w-[46ch]" style={v({ "--d": 3 })}>
+                    {r.points.filter(Boolean).map((t, k) => <li key={k} className="flex items-start gap-3 border-t border-line py-3 text-[16.5px] font-medium"><Check aria-hidden size={18} weight="bold" className="mt-1 shrink-0 text-brand-500" />{t}</li>)}
+                  </ul>}
                 </div>
               </li>
             ); })}
@@ -169,26 +168,6 @@ export default async function Home() {
         </div>
         <p className="relative mt-16 text-center text-[14px] text-faint">{L.profiles.note}</p>
       </section>}
-
-      {/* ───────── Trois piliers, cartes empilées ───────── */}
-      <div className="mx-auto max-w-[1240px] px-5 pt-16 pb-24 sm:px-8 lg:pb-32">
-        {PILLARS.map((p, i) => { const c = L.pillars[p.id]; return (
-          <section key={p.id} id={p.id} aria-labelledby={`${p.id}-titre`} data-stack data-scroll className={`stack-card mb-8 grid scroll-mt-20 items-center gap-8 overflow-hidden rounded-[36px] p-6 shadow-[0_-24px_60px_-34px_rgb(40_23_70/0.5)] sm:p-10 lg:min-h-[560px] lg:grid-cols-2 lg:gap-14 lg:p-14 ${p.bg}`} style={v({ "--i": i, "--dir": i % 2 ? -1 : 1 })}>
-            <div className={i % 2 ? "lg:order-2" : ""}>
-              <div className="stack-img relative aspect-[5/4] overflow-hidden rounded-[26px]">
-                <Pic src={safeImage(c.image, `/img/${p.id}.jpg`)} alt={c.alt} sizes="(min-width: 1024px) 540px, 88vw" className={`object-cover ${c.image === `/img/${p.id}.jpg` ? p.pos : ""}`} />
-              </div>
-            </div>
-            <div>
-              <h2 id={`${p.id}-titre`} className="site-display max-w-[17ch] text-[clamp(2.1rem,4vw,3.5rem)]">{c.title}</h2>
-              <p className={`mt-5 max-w-[50ch] ${p.soft}`}>{c.text}</p>
-              <ul className="mt-6">
-                {c.points.filter(Boolean).map((t, k) => <li key={k} className={`border-t py-3 text-[16.5px] font-medium ${p.line}`}>{t}</li>)}
-              </ul>
-            </div>
-          </section>
-        ); })}
-      </div>
 
       {/* ───────── La pensée du jour ───────── */}
       {thought && (

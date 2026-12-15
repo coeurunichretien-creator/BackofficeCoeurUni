@@ -36,7 +36,12 @@ export const LANDING = {
         "image": "/img/rencontre.jpg",
         "alt": "Un couple chrétien souriant",
         "title": "Trouver l'âme sœur",
-        "text": "Rencontrer un célibataire chrétien qui partage votre foi, pour une relation sérieuse en vue du mariage."
+        "text": "Chaque profil dit ce qui compte vraiment : la confession, la pratique, le projet de mariage et son échéance. Vous savez à qui vous parlez avant le premier message.",
+        "points": [
+          "Des profils pensés pour le mariage, pas pour passer le temps",
+          "La conversation s'ouvre quand l'intérêt est réciproque",
+          "Des filtres par confession, pays, ville et projet de vie"
+        ]
       },
       "amis": {
         "label": "Amitié",
@@ -44,7 +49,12 @@ export const LANDING = {
         "image": "/img/amis.jpg",
         "alt": "Trois amies qui rient ensemble",
         "title": "Se faire des amis",
-        "text": "Des frères et sœurs avec qui échanger, s'écrire et partager sa foi au quotidien."
+        "text": "Des frères et sœurs avec qui échanger, s'écrire et partager sa foi au quotidien, même avant de trouver l'amour.",
+        "points": [
+          "Témoignages, publications et stories",
+          "Des messages écrits et vocaux entre amis",
+          "Des membres à découvrir dans le fil d'actualité"
+        ]
       },
       "priere": {
         "label": "Prière",
@@ -52,7 +62,12 @@ export const LANDING = {
         "image": "/img/priere.jpg",
         "alt": "Une femme en prière pendant un culte",
         "title": "Être porté dans la prière",
-        "text": "Confier une intention, écrite ou audio, et recevoir le soutien de toute la communauté."
+        "text": "Confiez une intention, écrite ou audio, et recevez le soutien de toute la communauté. Répondez « Amen » à celle d'un autre.",
+        "points": [
+          "Des intentions de prière écrites ou audio",
+          "Un « Amen » pour dire que l'on prie pour vous",
+          "Votre intention mise en avant pour toucher plus de monde"
+        ]
       },
       "foi": {
         "label": "Foi",
@@ -60,7 +75,12 @@ export const LANDING = {
         "image": "/img/foi.jpg",
         "alt": "Une jeune femme qui prie devant sa bible",
         "title": "Grandir dans sa foi",
-        "text": "Une pensée du jour, des enseignements et des quiz bibliques pour approfondir sa vie chrétienne."
+        "text": "Une pensée du jour vous attend chaque matin. Des fiches préparent au couple chrétien, des quiz font réviser la Bible, des prédications se regardent quand vous avez dix minutes.",
+        "points": [
+          "Un verset et une méditation, tous les jours de l'année",
+          "Des fiches sur les fiançailles, la prière à deux, la famille",
+          "Des quiz bibliques de tous niveaux"
+        ]
       },
       "oeuvres": {
         "label": "Engagement",
@@ -68,7 +88,12 @@ export const LANDING = {
         "image": "/img/oeuvres.jpg",
         "alt": "Des mains qui servent des assiettes de nourriture à des enfants",
         "title": "Servir et s'engager",
-        "text": "Des actions caritatives, du bénévolat et des événements chrétiens près de chez vous."
+        "text": "Des actions caritatives, du bénévolat et des événements chrétiens près de chez vous, à réserver en quelques gestes.",
+        "points": [
+          "Concerts, veillées, retraites et rencontres de célibataires",
+          "Actions caritatives et bénévolat",
+          "Billets payés par Mobile Money ou par carte"
+        ]
       }
     }
   },
@@ -142,41 +167,6 @@ export const LANDING = {
         "certified": false
       }
     ]
-  },
-  "pillars": {
-    "rencontre": {
-      "image": "/img/rencontre.jpg",
-      "alt": "Un couple chrétien souriant",
-      "title": "Rencontrer quelqu'un qui partage votre foi",
-      "text": "Chaque profil dit ce qui compte vraiment : la confession, la pratique, le projet de mariage et son échéance. Vous savez à qui vous parlez avant le premier message.",
-      "points": [
-        "Des profils pensés pour le mariage, pas pour passer le temps",
-        "La conversation s'ouvre quand l'intérêt est réciproque",
-        "Des filtres par confession, pays, ville et projet de vie"
-      ]
-    },
-    "communaute": {
-      "image": "/img/communaute.jpg",
-      "alt": "Un groupe d'amis réunis après un culte",
-      "title": "Une communauté, même avant de trouver l'amour",
-      "text": "Publiez un témoignage, confiez une intention de prière, répondez « Amen » à celle d'un autre. Les événements chrétiens près de chez vous se réservent en quelques gestes.",
-      "points": [
-        "Témoignages, prières écrites ou audio, stories",
-        "Concerts, veillées, retraites et rencontres de célibataires",
-        "Billets payés par Mobile Money ou par carte"
-      ]
-    },
-    "foi": {
-      "image": "/img/foi.jpg",
-      "alt": "Une jeune femme en prière devant sa bible",
-      "title": "De quoi nourrir votre foi chaque jour",
-      "text": "Une pensée du jour vous attend chaque matin. Des fiches préparent au couple chrétien, des quiz font réviser la Bible, des prédications se regardent quand vous avez dix minutes.",
-      "points": [
-        "Un verset et une méditation, tous les jours de l'année",
-        "Des fiches sur les fiançailles, la prière à deux, la famille",
-        "Des quiz bibliques de tous niveaux"
-      ]
-    }
   },
   "thought": {
     "label": "La pensée du jour, chaque matin dans l'application"
