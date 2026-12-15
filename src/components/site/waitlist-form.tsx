@@ -20,7 +20,7 @@ export function WaitlistForm({ choices, platform }: { choices: WaitlistChoices; 
   const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, { status: "idle" });
   const [phone, setPhone] = useState<Platform | "">("");
   // Champs contrôlés : la saisie reste en place quand il faut corriger un champ.
-  const [f, setF] = useState({ firstName: "", lastName: "", email: "", confession: "", country: "", church: "" });
+  const [f, setF] = useState({ firstName: "", lastName: "", email: "", whatsapp: "", confession: "", country: "", church: "" });
   const bind = (k: keyof typeof f) => ({ name: k, value: f[k], onChange: (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value })) });
   const [captcha, setCaptcha] = useState("");
   const errors = state.status === "error" ? state.errors : {};
@@ -45,6 +45,7 @@ export function WaitlistForm({ choices, platform }: { choices: WaitlistChoices; 
         <Row label="Prénom" error={errors.firstName} id={`${id}-fn`}><input id={`${id}-fn`} {...bind("firstName")} autoComplete="given-name" maxLength={40} required placeholder="Votre prénom" aria-invalid={!!errors.firstName} aria-describedby={errors.firstName ? `${id}-fn-e` : undefined} className={CONTROL} /></Row>
         <Row label="Nom" optional id={`${id}-ln`}><input id={`${id}-ln`} {...bind("lastName")} autoComplete="family-name" maxLength={40} placeholder="Votre nom" className={CONTROL} /></Row>
         <Row label="Adresse e-mail" error={errors.email} id={`${id}-em`}><input id={`${id}-em`} {...bind("email")} type="email" inputMode="email" autoComplete="email" maxLength={120} required placeholder="exemple@email.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? `${id}-em-e` : undefined} className={CONTROL} /></Row>
+        <Row label="Numéro WhatsApp" optional error={errors.whatsapp} hint="Avec l'indicatif du pays, par exemple +221 77 123 45 67." id={`${id}-wa`}><input id={`${id}-wa`} {...bind("whatsapp")} type="tel" inputMode="tel" autoComplete="tel" maxLength={30} placeholder="+221 77 123 45 67" aria-invalid={!!errors.whatsapp} aria-describedby={errors.whatsapp ? `${id}-wa-e` : `${id}-wa-h`} className={CONTROL} /></Row>
         <Row label="Confession chrétienne" error={errors.confession} id={`${id}-cf`}><Choice id={`${id}-cf`} {...bind("confession")} placeholder="Choisir sa confession" options={choices.confessions} invalid={!!errors.confession} /></Row>
         <Row label="Pays" error={errors.country} id={`${id}-co`}><Choice id={`${id}-co`} {...bind("country")} placeholder="Votre pays" options={choices.countries} invalid={!!errors.country} /></Row>
         <Row label="Église / Paroisse" optional id={`${id}-ch`}><input id={`${id}-ch`} {...bind("church")} maxLength={80} placeholder="Votre paroisse ou communauté" className={CONTROL} /></Row>
@@ -70,12 +71,13 @@ export function WaitlistForm({ choices, platform }: { choices: WaitlistChoices; 
   );
 }
 
-function Row({ label, optional, error, id, children }: { label: string; optional?: boolean; error?: string; id: string; children: ReactNode }) {
+function Row({ label, optional, error, hint, id, children }: { label: string; optional?: boolean; error?: string; hint?: string; id: string; children: ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-[15px] font-semibold">{label}{optional && <span className="font-normal text-muted"> (facultatif)</span>}</label>
       {children}
-      {error && <p id={`${id}-e`} className="mt-1.5 pl-5 text-[14px] font-medium text-danger">{error}</p>}
+      {error ? <p id={`${id}-e`} className="mt-1.5 pl-5 text-[14px] font-medium text-danger">{error}</p>
+        : hint && <p id={`${id}-h`} className="mt-1.5 pl-5 text-[14px] text-muted">{hint}</p>}
     </div>
   );
 }

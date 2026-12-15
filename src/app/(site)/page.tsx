@@ -15,6 +15,10 @@ const PILLARS = [
   { id: "communaute", bg: "bg-white text-ink ring-1 ring-line", soft: "text-muted", line: "border-line", pos: "" },
   { id: "foi", bg: "bg-[#241440] text-white", soft: "text-white/70", line: "border-white/15", pos: "" },
 ] as const;
+const HERO_TILES = [
+  { label: "Rencontres", src: "/img/rencontre.jpg", alt: "Un couple chrétien souriant", pos: "object-[50%_22%]", place: "right-1 top-[6%] rotate-[4deg] sm:-right-12" },
+  { label: "Communauté", src: "/img/communaute.jpg", alt: "Un groupe de jeunes chrétiens devant une église", pos: "object-[50%_45%]", place: "right-0 top-[52%] -rotate-[3deg] sm:-right-16" },
+];
 const TRUST_ICONS = [SealCheck, Flag, ShieldCheck];
 const PREMIUM = [["discovery", SquaresFour], ["seeLikes", Eye], ["unlimitedLikes", Heart], ["advancedFilters", Sliders], ["longerVoice", Microphone], ["morePrayers", ChatsCircle]] as const;
 const eventDay = (d: string) => { const t = new Date(d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); return t[0].toUpperCase() + t.slice(1); };
@@ -67,8 +71,15 @@ export default async function Home() {
             <div data-tilt className="tilt relative">
               <div aria-hidden className="orbit orbit--1" /><div aria-hidden className="orbit orbit--2" />
               <div className="arch relative aspect-[3/4]">
-                <Pic src={safeImage(L.hero.image, "/img/rencontre.jpg")} alt={L.hero.alt} priority sizes="(min-width: 1024px) 430px, 88vw" className="object-cover" />
+                <Pic src={safeImage(L.hero.image, "/img/priere.jpg")} alt={L.hero.alt} priority sizes="(min-width: 1024px) 430px, 88vw" className={`object-cover ${L.hero.image === "/img/priere.jpg" ? "object-[58%_50%]" : ""}`} />
               </div>
+              {/* Vignettes : CoeurUni ne se limite pas aux rencontres. */}
+              {HERO_TILES.map((t) => (
+                <figure key={t.label} className={`hero-tile absolute w-[118px] rounded-[22px] bg-white p-1.5 pb-0 shadow-[0_24px_50px_-20px_rgb(40_23_70/0.55)] sm:w-[148px] ${t.place}`} style={{ transform: "translateZ(80px)" }}>
+                  <div className="relative aspect-square overflow-hidden rounded-[17px]"><Image src={t.src} alt={t.alt} fill sizes="148px" className={`object-cover ${t.pos}`} /></div>
+                  <figcaption className="py-2 text-center text-[14px] font-semibold text-brand-700 sm:text-[15px]">{t.label}</figcaption>
+                </figure>
+              ))}
               <div aria-hidden className="seal-wrap absolute -bottom-9 -left-7 size-[148px] sm:-left-14 sm:size-[172px]" style={{ transform: "translateZ(60px)" }}>
                 <svg viewBox="0 0 200 200" className="seal size-full">
                   <circle cx="100" cy="100" r="99" fill="#54318f" stroke="#fff" strokeOpacity=".45" />

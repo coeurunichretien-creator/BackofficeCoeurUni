@@ -12,15 +12,15 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL && !/\.vercel\.app/.test(process.e
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "CoeurUni, la rencontre chrétienne qui mène au mariage", template: "%s | CoeurUni" },
-  description: "CoeurUni réunit des chrétiens qui cherchent une rencontre sérieuse, une communauté et de quoi nourrir leur foi chaque jour.",
+  title: { default: "CoeurUni : rencontres, prière et communauté chrétienne", template: "%s | CoeurUni" },
+  description: "Des rencontres sérieuses en vue du mariage, une communauté qui prie et s'entraide, des événements chrétiens et de quoi nourrir sa foi chaque jour.",
   // Aperçu du lien sur WhatsApp, Facebook, etc. L'image vient de opengraph-image.jpg (et twitter-image.jpg), dans ce dossier.
   openGraph: {
     type: "website", locale: "fr_FR", siteName: "CoeurUni", url: "/",
-    title: "CoeurUni, la rencontre chrétienne qui mène au mariage",
-    description: "Des célibataires de foi, une communauté qui prie ensemble, et de quoi nourrir sa foi chaque jour. Bientôt sur Android et iPhone.",
+    title: "CoeurUni : rencontres, prière et communauté chrétienne",
+    description: "Se rencontrer, prier, grandir ensemble dans la foi : rencontres sérieuses, prière, témoignages, événements et une pensée chaque jour. Bientôt sur Android et iPhone.",
   },
-  twitter: { card: "summary_large_image", title: "CoeurUni, la rencontre chrétienne qui mène au mariage", description: "Des célibataires de foi, une communauté qui prie ensemble, et de quoi nourrir sa foi chaque jour." },
+  twitter: { card: "summary_large_image", title: "CoeurUni : rencontres, prière et communauté chrétienne", description: "Se rencontrer, prier, grandir ensemble dans la foi : rencontres sérieuses, prière, témoignages, événements et une pensée chaque jour." },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#8055c7" };
 

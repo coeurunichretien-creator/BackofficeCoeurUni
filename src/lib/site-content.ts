@@ -5,11 +5,11 @@
  */
 export const LANDING = {
   "hero": {
-    "image": "/img/rencontre.jpg",
-    "alt": "Un couple chrétien souriant, assis côte à côte"
+    "image": "/img/priere.jpg",
+    "alt": "Une femme en prière pendant un culte"
   },
-  "seal": "Deux cœurs ✦ une même foi ✦ un chemin vers le mariage ✦",
-  "footer": "La rencontre chrétienne qui mène au mariage, avec une communauté et de quoi nourrir sa foi chaque jour.",
+  "seal": "Se rencontrer ✦ prier ✦ grandir ✦ ensemble dans la foi ✦",
+  "footer": "Des rencontres chrétiennes sérieuses, une communauté qui prie ensemble, des événements et de quoi nourrir sa foi chaque jour.",
   "wordsA": [
     "Rencontre",
     "Prière",
