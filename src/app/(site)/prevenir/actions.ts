@@ -1,0 +1,37 @@
+"use server";
+import { postJson } from "@/lib/server";
+
+export type WaitlistField = "firstName" | "email" | "confession" | "country";
+export type WaitlistState =
+  | { status: "idle" }
+  | { status: "done"; firstName: string; email: string; mailed: boolean }
+  | { status: "error"; errors: Partial<Record<WaitlistField | "form", string>> };
+
+const str = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
+
+/**
+ * Inscription à la liste d'attente. Fonctionne aussi sans JavaScript : le formulaire s'envoie alors comme une page classique.
+ * L'API refait toutes les vérifications ; on prévient seulement des oublis avant de l'appeler.
+ */
+export async function joinWaitlist(_prev: WaitlistState, fd: FormData): Promise<WaitlistState> {
+  const body = {
+    firstName: str(fd, "firstName", 40), lastName: str(fd, "lastName", 40), email: str(fd, "email", 120),
+    confession: str(fd, "confession", 80), country: str(fd, "country", 80), church: str(fd, "church", 80),
+    platform: ["android", "ios"].includes(String(fd.get("platform"))) ? String(fd.get("platform")) : "",
+    captcha: str(fd, "captcha", 3000) || str(fd, "cf-turnstile-response", 3000) || undefined,
+  };
+  const errors: Partial<Record<WaitlistField, string>> = {};
+  if (!body.firstName) errors.firstName = "Indiquez votre prénom.";
+  if (!/^\S+@\S+\.\S+$/.test(body.email)) errors.email = "Écrivez une adresse e-mail complète, par exemple prenom@exemple.com.";
+  if (!body.confession) errors.confession = "Choisissez votre confession.";
+  if (!body.country) errors.country = "Choisissez votre pays.";
+  if (Object.keys(errors).length) return { status: "error", errors };
+  try {
+    const r = await postJson("/v1/site/waitlist", body);
+    const data = (await r.json().catch(() => null)) as { mailed?: boolean; message?: string } | null;
+    if (!r.ok) return { status: "error", errors: { form: data?.message ?? "L'inscription n'a pas abouti. Réessayez dans un instant." } };
+    return { status: "done", firstName: body.firstName, email: body.email, mailed: !!data?.mailed };
+  } catch {
+    return { status: "error", errors: { form: "Le service est momentanément indisponible. Réessayez dans un instant." } };
+  }
+}

@@ -37,7 +37,7 @@ function Strip({ words, className, rev, t }: { words: string[]; className: strin
 }
 
 export default async function Home() {
-  const { site, landing: L, premiumPerks, stores, thought, events, waitlist } = await siteData();
+  const { site, landing: L, premiumPerks, stores, thought, events } = await siteData();
   // Le carrousel a besoin d'au moins six cartes pour faire le tour : une liste courte est répétée en entier, pour qu'un même profil ne se retrouve jamais à côté de lui-même.
   const base = L.profiles.list.filter((p) => p.name).slice(0, 12);
   const profiles = base.length ? Array.from({ length: base.length * Math.ceil(6 / base.length) }, (_, i) => base[i % base.length]) : [];
@@ -60,7 +60,7 @@ export default async function Home() {
               {tail && <span aria-hidden className="hero-line mt-5 !whitespace-normal" style={v({ "--n": big.length })}><span className="font-verse text-[clamp(1.55rem,7.6vw,1.9rem)] sm:text-[clamp(1.9rem,4.4vw,3.6rem)] leading-[1.05] text-brand-600 italic">{tail}.</span></span>}
             </h1>
             <p className="hero-rise mt-7 max-w-[44ch] text-[19px] leading-[1.55] text-muted" style={v({ "--n": big.length + 1 })}>{site.heroText}</p>
-            <div className="hero-rise mt-9" style={v({ "--n": big.length + 2 })}><GetApp stores={stores} choices={waitlist} /></div>
+            <div className="hero-rise mt-9" style={v({ "--n": big.length + 2 })}><GetApp stores={stores} /></div>
           </div>
 
           <div className="hero-visual relative mx-auto w-full max-w-[430px]">
@@ -213,7 +213,7 @@ export default async function Home() {
           <div className="min-w-0">
             <h2 id="telecharger-titre" data-reveal="tip" className={`${H2} site-lightText max-w-[12ch]`}>{L.download.title}</h2>
             <p data-reveal="up" className="mt-5 max-w-[40ch] text-[18px] text-muted">{L.download.text}</p>
-            <div data-reveal="up" className="mt-8" style={v({ "--d": 1 })}><GetApp stores={stores} choices={waitlist} /></div>
+            <div data-reveal="up" className="mt-8" style={v({ "--d": 1 })}><GetApp stores={stores} /></div>
           </div>
         </div>
       </section>

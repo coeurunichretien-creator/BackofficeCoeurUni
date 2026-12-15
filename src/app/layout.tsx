@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.coeur-uni.com"),
   title: { default: "CoeurUni, la rencontre chrétienne qui mène au mariage", template: "%s | CoeurUni" },
   description: "CoeurUni réunit des chrétiens qui cherchent une rencontre sérieuse, une communauté et de quoi nourrir leur foi chaque jour.",
+  // Aperçu du lien sur WhatsApp, Facebook, etc. L'image vient de opengraph-image.jpg (et twitter-image.jpg), dans ce dossier.
+  openGraph: {
+    type: "website", locale: "fr_FR", siteName: "CoeurUni", url: "/",
+    title: "CoeurUni, la rencontre chrétienne qui mène au mariage",
+    description: "Des célibataires de foi, une communauté qui prie ensemble, et de quoi nourrir sa foi chaque jour. Bientôt sur Android et iPhone.",
+  },
+  twitter: { card: "summary_large_image", title: "CoeurUni, la rencontre chrétienne qui mène au mariage", description: "Des célibataires de foi, une communauté qui prie ensemble, et de quoi nourrir sa foi chaque jour." },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#8055c7" };
 
