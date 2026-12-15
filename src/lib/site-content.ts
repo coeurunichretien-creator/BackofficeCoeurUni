@@ -26,6 +26,52 @@ export const LANDING = {
     "Espérance",
     "Amen"
   ],
+  "reasons": {
+    "title": "On ne vient pas tous pour la même raison",
+    "text": "À l'inscription, chacun dit ce qu'il vient chercher, une ou plusieurs raisons. Seuls ceux qui cherchent l'âme sœur apparaissent dans l'espace Rencontres.",
+    "items": {
+      "mariage": {
+        "label": "Mariage",
+        "chip": "C'est réciproque !",
+        "image": "/img/rencontre.jpg",
+        "alt": "Un couple chrétien souriant",
+        "title": "Trouver l'âme sœur",
+        "text": "Rencontrer un célibataire chrétien qui partage votre foi, pour une relation sérieuse en vue du mariage."
+      },
+      "amis": {
+        "label": "Amitié",
+        "chip": "Demande d'ami acceptée",
+        "image": "/img/amis.jpg",
+        "alt": "Trois amies qui rient ensemble",
+        "title": "Se faire des amis",
+        "text": "Des frères et sœurs avec qui échanger, s'écrire et partager sa foi au quotidien."
+      },
+      "priere": {
+        "label": "Prière",
+        "chip": "Amen, on prie pour vous",
+        "image": "/img/priere.jpg",
+        "alt": "Une femme en prière pendant un culte",
+        "title": "Être porté dans la prière",
+        "text": "Confier une intention, écrite ou audio, et recevoir le soutien de toute la communauté."
+      },
+      "foi": {
+        "label": "Foi",
+        "chip": "Votre pensée du jour est prête",
+        "image": "/img/foi.jpg",
+        "alt": "Une jeune femme qui prie devant sa bible",
+        "title": "Grandir dans sa foi",
+        "text": "Une pensée du jour, des enseignements et des quiz bibliques pour approfondir sa vie chrétienne."
+      },
+      "oeuvres": {
+        "label": "Engagement",
+        "chip": "Action caritative ce samedi",
+        "image": "/img/oeuvres.jpg",
+        "alt": "Des mains qui servent des assiettes de nourriture à des enfants",
+        "title": "Servir et s'engager",
+        "text": "Des actions caritatives, du bénévolat et des événements chrétiens près de chez vous."
+      }
+    }
+  },
   "profiles": {
     "title": "Des célibataires qui veulent s'engager",
     "text": "Ici, tout le monde cherche la même chose : une relation sérieuse, bâtie sur la foi, qui mène au mariage.",

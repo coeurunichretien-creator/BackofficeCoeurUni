@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: "Une communauté chrétienne pour prier, partager et grandir dans la foi : témoignages, demandes de prière, événements, pensée du jour et rencontres entre chrétiens.",
   // Aperçu du lien sur WhatsApp, Facebook, etc. L'image vient de opengraph-image.jpg (et twitter-image.jpg), dans ce dossier.
   openGraph: {
-    type: "website", locale: "fr_FR", siteName: "CoeurUni", url: "/",
+    type: "website", locale: "fr_FR", siteName: "CoeurUni",
     title: "CoeurUni : communauté chrétienne, prière et rencontres",
     description: "Une communauté chrétienne pour prier, partager et grandir dans la foi : témoignages, demandes de prière, événements, pensée du jour et rencontres entre chrétiens. Bientôt sur Android et iPhone.",
   },

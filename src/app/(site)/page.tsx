@@ -1,10 +1,11 @@
-import { CalendarBlank, ChatsCircle, Crown, Eye, Flag, Heart, MapPin, Microphone, SealCheck, ShieldCheck, Sliders, SquaresFour } from "@phosphor-icons/react/dist/ssr";
+import { BookOpenText, CalendarBlank, ChatsCircle, Crown, Eye, Flag, HandHeart, HandsPraying, Heart, MapPin, Microphone, SealCheck, ShieldCheck, Sliders, SquaresFour, UserPlus } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { GetApp } from "@/components/site/get-app";
 import { Motion } from "@/components/site/motion";
 import { Mark } from "@/components/ui";
 import { safeImage, siteData } from "@/lib/site";
+import { LANDING } from "@/lib/site-content";
 
 export const revalidate = 60;
 
@@ -19,6 +20,11 @@ const HERO_TILES = [
   { label: "Rencontres", src: "/img/rencontre.jpg", alt: "Un couple chrétien souriant", pos: "object-[50%_22%]", place: "right-1 top-[6%] rotate-[4deg] sm:-right-12" },
   { label: "Communauté", src: "/img/communaute.jpg", alt: "Un groupe de jeunes chrétiens devant une église", pos: "object-[50%_45%]", place: "right-0 top-[52%] -rotate-[3deg] sm:-right-16" },
 ];
+// Les cinq raisons de rejoindre CoeurUni, dans l'ordre des motivations proposées à l'inscription.
+const REASONS = [
+  { id: "mariage", pos: "object-[50%_22%]", Icon: Heart }, { id: "amis", pos: "object-[38%_40%]", Icon: UserPlus }, { id: "priere", pos: "object-[58%_40%]", Icon: HandsPraying },
+  { id: "foi", pos: "object-[50%_40%]", Icon: BookOpenText }, { id: "oeuvres", pos: "object-[40%_40%]", Icon: HandHeart },
+] as const;
 const TRUST_ICONS = [SealCheck, Flag, ShieldCheck];
 const PREMIUM = [["discovery", SquaresFour], ["seeLikes", Eye], ["unlimitedLikes", Heart], ["advancedFilters", Sliders], ["longerVoice", Microphone], ["morePrayers", ChatsCircle]] as const;
 const eventDay = (d: string) => { const t = new Date(d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); return t[0].toUpperCase() + t.slice(1); };
@@ -50,6 +56,8 @@ export default async function Home() {
   const parts = site.heroTitle.replace(/\.$/, "").split(/,\s*/);
   const big = parts.length > 1 ? parts.slice(0, -1) : parts, tail = parts.length > 1 ? parts[parts.length - 1] : "";
   const words = thought ? thought.verse.split(/\s+/) : [];
+  // Section ajoutée après coup : tant que l'API ne l'envoie pas, les textes de départ du site s'affichent.
+  const reasons = L.reasons ?? LANDING.reasons;
   return (
     <>
       <Motion />
@@ -98,6 +106,44 @@ export default async function Home() {
         <div className="-mx-6 rotate-[-2.2deg] bg-[#8055c7] text-white"><Strip words={L.wordsA} className="" t="34s" /></div>
         <div className="-mx-6 -mt-3 rotate-[1.6deg] bg-brand-950 text-brand-200"><Strip words={L.wordsB} className="" rev t="42s" /></div>
       </div>}
+
+      {/* ───────── Cinq raisons de nous rejoindre : une par ligne, l'image tourne en place au défilement ───────── */}
+      <section aria-labelledby="raisons-titre" className="relative px-5 pt-24 sm:px-8 lg:pt-32">
+        <div aria-hidden className="reasons-grid" />
+        <div className="relative mx-auto max-w-[1240px]">
+          <div className="text-center">
+            <h2 id="raisons-titre" data-reveal="tip" className={`${H2} site-lightText mx-auto max-w-[20ch]`}>{reasons.title}</h2>
+            <p data-reveal="up" className="mx-auto mt-5 max-w-[56ch] text-muted">{reasons.text}</p>
+          </div>
+          <ol className="mt-10 lg:mt-16">
+            {REASONS.map(({ id, pos, Icon }, i) => { const r = { ...LANDING.reasons.items[id], ...reasons.items?.[id] }; const flip = i % 2 === 1; const n = String(i + 1).padStart(2, "0"); return (
+              <li key={id} data-scroll className="reason grid items-center gap-10 py-14 lg:min-h-[84vh] lg:grid-cols-2 lg:gap-24 lg:py-10" style={v({ "--dir": flip ? -1 : 1 })}>
+                <div className={`reason-visual relative ${flip ? "lg:order-2" : ""}`}>
+                  <span aria-hidden className={`reason-num site-display ${flip ? "right-0 lg:-right-6" : "left-0 lg:-left-6"}`}>{n}</span>
+                  <div className="reason-stage relative">
+                    <div data-tilt className="tilt">
+                      <div className="reason-frame relative aspect-[5/4] overflow-hidden rounded-[32px]">
+                        <Pic src={safeImage(r.image, LANDING.reasons.items[id].image)} alt={r.alt} sizes="(min-width: 1024px) 580px, 92vw" className={`reason-img object-cover ${r.image === LANDING.reasons.items[id].image ? pos : ""}`} />
+                      </div>
+                      {r.chip && <div aria-hidden className={`reason-chip absolute -bottom-7 ${flip ? "left-3 sm:-left-10" : "right-3 sm:-right-10"}`}>
+                        <div className="reason-chip-in flex items-center gap-3 rounded-2xl bg-white py-3 pr-5 pl-3 shadow-[0_24px_50px_-18px_rgb(40_23_70/0.5)] ring-1 ring-line">
+                          <span className="grid size-10 place-items-center rounded-xl bg-brand-500 text-white"><Icon size={21} weight="fill" /></span>
+                          <span className="text-[15px] font-semibold text-ink">{r.chip}</span>
+                        </div>
+                      </div>}
+                    </div>
+                  </div>
+                </div>
+                <div className="reason-copy pt-4 lg:pt-0">
+                  <p data-reveal="up" className="flex items-center gap-4 text-[15px] font-semibold text-brand-600"><span className="tabular-nums">{n}</span><span aria-hidden className="reason-line h-px w-14 origin-left bg-brand-400" />{r.label}</p>
+                  <h3 data-reveal="up" className="mt-5 max-w-[16ch] font-display text-[clamp(2.2rem,4.6vw,3.9rem)] leading-[1.02] font-semibold tracking-[-0.025em] text-balance" style={v({ "--d": 1 })}>{r.title}</h3>
+                  <p data-reveal="up" className="mt-6 max-w-[42ch] text-[18px] leading-[1.6] text-muted" style={v({ "--d": 2 })}>{r.text}</p>
+                </div>
+              </li>
+            ); })}
+          </ol>
+        </div>
+      </section>
 
       {/* ───────── Profils en rotation ───────── */}
       {profiles.length > 0 && <section aria-labelledby="profils-titre" className="relative overflow-hidden px-5 pt-24 pb-10 sm:px-8 lg:pt-32">
