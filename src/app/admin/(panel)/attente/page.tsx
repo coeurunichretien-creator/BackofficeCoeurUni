@@ -13,7 +13,7 @@ const none = <span className="whitespace-nowrap text-faint">Non précisé</span>
 type Counts = { all: number; android: number; ios: number; none: number; pending: number };
 const PHONE: Record<string, string> = { android: "Android", ios: "iPhone", none: "Non précisé" };
 const phone = (p: string) => PHONE[p] ?? "Non précisé";
-const FIRST = { title: "CoeurUni est disponible", body: "Bonne nouvelle : l'application CoeurUni est sortie.\n\nVous pouvez la télécharger dès maintenant, créer votre profil gratuitement et rencontrer des chrétiens qui cherchent, comme vous, une relation sérieuse.", link: true, platform: "", onlyNew: false };
+const FIRST = { title: "CoeurUni est disponible", body: "Bonne nouvelle : l'application CoeurUni est sortie.\n\nVous pouvez la télécharger dès maintenant, créer votre profil gratuitement et rejoindre une communauté chrétienne pour prier, partager, vous faire des amis et, si vous le souhaitez, rencontrer l'âme sœur.", link: true, platform: "", onlyNew: false };
 
 function Waitlist() {
   const { can } = useAdmin();
@@ -80,7 +80,7 @@ function Waitlist() {
   ];
   return (
     <>
-      <PageHeader title="Liste d'attente" description="Les personnes inscrites sur le site avec « Me prévenir du lancement » : prénom, confession, pays, église et numéro WhatsApp s'il a été donné. Chacune reçoit un e-mail de confirmation à l'inscription.">
+      <PageHeader title="Liste d'attente" description="Les personnes inscrites sur le site avec « Me prévenir du lancement » : prénom, confession, pays, église et numéro WhatsApp s'il a été donné. Chacune reçoit un e-mail de confirmation à l'inscription. La liste est conservée après la sortie de l'application : personne n'en est retiré automatiquement.">
         {write && <Button variant="secondary" icon={<DownloadSimple size={16} />} onClick={exportCsv} disabled={!c?.all}>Exporter</Button>}
         {write && <Button icon={<PaperPlaneTilt size={16} />} onClick={() => setForm({ ...FIRST })} disabled={!c?.all}>Prévenir les inscrits</Button>}
       </PageHeader>
