@@ -65,7 +65,7 @@ function Member() {
             {p ? (
               <div className="grid gap-x-8 px-5 py-2 sm:grid-cols-2">
                 <dl><Info label="Genre">{p.gender === "FEMME" ? "Femme" : "Homme"}</Info><Info label="Né(e) le">{day(p.birthDate)}</Info><Info label="Lieu">{p.city}, {p.country}</Info><Info label="Métier">{p.job || "—"}</Info></dl>
-                <dl><Info label="Confession">{p.confession}</Info><Info label="Pratique">{p.practice}</Info><Info label="Église">{p.church || "—"}</Info><Info label="Projet de couple">{p.intent || "—"}</Info></dl>
+                <dl><Info label="Confession">{p.confession}</Info><Info label="Pratique">{p.practice}</Info><Info label="Église ou paroisse">{p.church || "—"}</Info><Info label="Rattachement">{p.network || "—"}</Info><Info label="Projet de couple">{p.intent || "—"}</Info></dl>
                 <div className="flex flex-wrap items-center gap-1.5 border-t border-line py-3 sm:col-span-2"><span className="mr-1 text-[13.5px] text-muted">Motivations</span>{(p.motivations ?? []).map((m: string) => <Badge key={m} tone={m === "mariage" ? "brand" : "neutral"}>{labels[m] ?? m}</Badge>)}{!(p.motivations ?? []).length && <span className="text-[14px] text-faint">Aucune</span>}{!u.dating && <span className="basis-full text-[13px] text-muted">Sans la motivation « mariage », ce membre n'apparaît pas dans les rencontres : il ne peut ni liker ni être liké.</span>}</div>
                 {!p.coverUrl && <p className="border-t border-line py-3 text-[13.5px] text-faint sm:col-span-2">Pas de photo de couverture.</p>}
                 {p.bio && <p className="border-t border-line py-3 text-[14px] text-muted sm:col-span-2">{p.bio}</p>}
