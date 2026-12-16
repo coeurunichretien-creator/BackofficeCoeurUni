@@ -32,8 +32,8 @@ export function WaitlistForm({ choices, platform }: { choices: WaitlistChoices; 
     return (
       <div role="status" className="py-6 text-center">
         <CheckCircle size={56} weight="fill" className="mx-auto text-ok" />
-        <h2 className="mt-4 font-display text-[26px] font-semibold">C'est noté, {state.firstName}</h2>
-        <p className="mx-auto mt-2 max-w-[38ch] text-[16.5px] text-muted">{state.mailed ? `Un e-mail de confirmation vient de partir vers ${state.email}. ` : ""}Nous vous écrirons le jour de la sortie de l'application.</p>
+        <h2 className="mt-4 font-display text-[26px] font-semibold">{state.already ? "Vous êtes déjà inscrit" : `C'est noté, ${state.firstName}`}</h2>
+        <p className="mx-auto mt-2 max-w-[38ch] text-[16.5px] text-muted">{state.already ? `L'adresse ${state.email} est déjà sur la liste d'attente : inutile de vous réinscrire. ` : state.mailed ? `Un e-mail de confirmation vient de partir vers ${state.email}. ` : ""}Nous vous écrirons le jour de la sortie de l'application.</p>
         <a href="/" className="mt-7 inline-flex h-12 items-center rounded-full bg-brand-600 px-8 text-[16px] font-semibold text-white transition-colors hover:bg-brand-700">Découvrir CoeurUni</a>
       </div>
     );

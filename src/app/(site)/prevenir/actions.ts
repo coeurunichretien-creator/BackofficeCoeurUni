@@ -4,7 +4,7 @@ import { postJson } from "@/lib/server";
 export type WaitlistField = "firstName" | "email" | "whatsapp" | "confession" | "country";
 export type WaitlistState =
   | { status: "idle" }
-  | { status: "done"; firstName: string; email: string; mailed: boolean }
+  | { status: "done"; firstName: string; email: string; mailed: boolean; already: boolean }
   | { status: "error"; errors: Partial<Record<WaitlistField | "form", string>> };
 
 const str = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -31,9 +31,11 @@ export async function joinWaitlist(_prev: WaitlistState, fd: FormData): Promise<
   if (Object.keys(errors).length) return { status: "error", errors };
   try {
     const r = await postJson("/v1/site/waitlist", body);
-    const data = (await r.json().catch(() => null)) as { mailed?: boolean; message?: string } | null;
+    const data = (await r.json().catch(() => null)) as { mailed?: boolean; already?: boolean; message?: string; code?: string } | null;
+    // Numéro déjà inscrit : l'erreur s'affiche sous le champ concerné.
+    if (r.status === 409 && data?.code === "telephone_deja_inscrit") return { status: "error", errors: { whatsapp: data.message ?? "Ce numéro WhatsApp est déjà inscrit sur la liste d'attente." } };
     if (!r.ok) return { status: "error", errors: { form: data?.message ?? "L'inscription n'a pas abouti. Réessayez dans un instant." } };
-    return { status: "done", firstName: body.firstName, email: body.email, mailed: !!data?.mailed };
+    return { status: "done", firstName: body.firstName, email: body.email, mailed: !!data?.mailed, already: !!data?.already };
   } catch {
     return { status: "error", errors: { form: "Le service est momentanément indisponible. Réessayez dans un instant." } };
   }
