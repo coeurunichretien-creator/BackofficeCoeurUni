@@ -181,6 +181,12 @@ export function Pager({ page, size, total, onPage }: { page: number; size: numbe
 }
 
 // ───────────── Panneau latéral et fenêtres ─────────────
+// Le défilement de la page est bloqué tant qu'au moins un panneau ou une fenêtre est ouvert.
+// On compte les ouvertures : deux fenêtres empilées qui se ferment dans le désordre ne laissent pas la page bloquée.
+let scrollLocks = 0;
+const lockScroll = () => { if (scrollLocks++ === 0) document.body.style.overflow = "hidden"; };
+const unlockScroll = () => { scrollLocks = Math.max(0, scrollLocks - 1); if (scrollLocks === 0) document.body.style.overflow = ""; };
+
 function useOverlay(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose); close.current = onClose;
@@ -189,10 +195,9 @@ function useOverlay(open: boolean, onClose: () => void) {
     const before = document.activeElement as HTMLElement | null;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); close.current(); } };
     document.addEventListener("keydown", key);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockScroll();
     ref.current?.focus();
-    return () => { document.removeEventListener("keydown", key); document.body.style.overflow = overflow; before?.focus?.(); };
+    return () => { document.removeEventListener("keydown", key); unlockScroll(); before?.focus?.(); };
   }, [open]);
   return ref;
 }
