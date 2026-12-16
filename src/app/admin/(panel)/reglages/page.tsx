@@ -83,12 +83,14 @@ function Profiles({ value, onChange }: { value: Profile[]; onChange: (v: Profile
 type DemoState = { installed: boolean; at: string | null; members: number; events: number };
 function Demo() {
   const { admin } = useAdmin();
-  const { say } = useFeedback();
+  const { say, ask } = useFeedback();
   const { data, error, reload } = useApi<DemoState>("/demo");
   const [busy, setBusy] = useState(false);
   const boss = admin.role === "SUPER_ADMIN";
-  const run = async (method: "POST" | "DELETE") => {
-    if (method === "DELETE" && !confirm("Retirer toutes les données de démonstration ? Les membres fictifs, leurs publications, leurs paiements et leurs événements seront supprimés.")) return;
+  const run = async (method: "POST" | "DELETE", confirmed = false): Promise<void> => {
+    if (method === "DELETE" && !confirmed) {
+      return ask({ title: "Retirer les données de démonstration ?", text: "Les membres fictifs, leurs publications, leurs paiements et leurs événements seront supprimés.", confirm: "Retirer", danger: true, run: () => run("DELETE", true) });
+    }
     setBusy(true);
     try { await api(method, "/demo"); say(method === "POST" ? "Données de démonstration installées." : "Données de démonstration retirées."); await reload(); } catch (e) { say((e as Error).message, "danger"); } finally { setBusy(false); }
   };
@@ -150,7 +152,7 @@ function Countries({ value, onChange }: { value: Record<string, string[]>; onCha
 
 function Settings() {
   const { can } = useAdmin();
-  const { say } = useFeedback();
+  const { say, ask } = useFeedback();
   const { data, error, reload } = useApi<{ values: any; defaults: any }>("/settings");
   const sections = useMemo(() => SECTIONS.filter((s) => can("settings") || can(s.perm)), [can]);
   const [key, setKey] = useState(sections[0]?.key);
@@ -190,7 +192,7 @@ function Settings() {
       <PageHeader title="Réglages" description="Tout ce qui se règle sans développeur. Chaque modification est enregistrée dans le journal." />
       <div className="grid gap-5 lg:grid-cols-[220px_1fr]">
         <nav aria-label="Rubriques des réglages" className="scroll-thin flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-          {[...sections, ...(can("settings") ? [{ key: DEMO, title: "Données de démonstration" }] : [])].map((s) => <button key={s.key} aria-current={s.key === key} onClick={() => { if (!dirty || confirm("Quitter sans enregistrer vos modifications ?")) setKey(s.key); }} className={cx("h-9 shrink-0 rounded-[10px] px-3 text-left text-[14px] font-medium whitespace-nowrap transition-colors", s.key === key ? "bg-brand-100 font-semibold text-brand-800" : "text-muted hover:bg-white hover:text-ink")}>{s.title}</button>)}
+          {[...sections, ...(can("settings") ? [{ key: DEMO, title: "Données de démonstration" }] : [])].map((s) => <button key={s.key} aria-current={s.key === key} onClick={() => { if (!dirty) setKey(s.key); else ask({ title: "Quitter sans enregistrer ?", text: "Vos modifications de cette section ne sont pas enregistrées. Elles seront perdues.", confirm: "Quitter sans enregistrer", danger: true, run: async () => setKey(s.key) }); }} className={cx("h-9 shrink-0 rounded-[10px] px-3 text-left text-[14px] font-medium whitespace-nowrap transition-colors", s.key === key ? "bg-brand-100 font-semibold text-brand-800" : "text-muted hover:bg-white hover:text-ink")}>{s.title}</button>)}
         </nav>
         {key === DEMO ? <Demo /> : <Panel>
           <PanelHead title={section.title} description={section.text} action={data && JSON.stringify(data.values[key]) !== JSON.stringify(data.defaults[key]) ? <Button size="sm" variant="ghost" icon={<ArrowCounterClockwise size={14} />} onClick={() => setDraft(structuredClone(data.defaults[key]))}>Valeurs d'origine</Button> : undefined} />

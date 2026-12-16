@@ -17,7 +17,7 @@ const FIRST = { title: "CoeurUni est disponible", body: "Bonne nouvelle : l'appl
 
 function Waitlist() {
   const { can } = useAdmin();
-  const { say } = useFeedback();
+  const { say, ask } = useFeedback();
   const [q, setQ] = useState("");
   const [platform, setPlatform] = useState("");
   const [notified, setNotified] = useState("");
@@ -40,10 +40,10 @@ function Waitlist() {
     return () => { live = false; };
   }, [who]);
 
-  const remove = async (w: Row) => {
-    if (!confirm(`Retirer ${w.email} de la liste d'attente ?`)) return;
-    try { await api("DELETE", `/waitlist/${w.id}`); say("Adresse retirée de la liste."); await reload(); } catch (e) { say((e as Error).message, "danger"); }
-  };
+  const remove = (w: Row) => ask({
+    title: "Retirer cette adresse ?", text: <>{w.email} ne recevra plus les annonces de la liste d'attente.</>, confirm: "Retirer", danger: true, done: "Adresse retirée de la liste.",
+    run: async () => { await api("DELETE", `/waitlist/${w.id}`); await reload(); },
+  });
   const send = async () => {
     if (!form) return;
     setBusy(true);
